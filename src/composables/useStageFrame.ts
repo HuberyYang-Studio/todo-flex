@@ -40,7 +40,7 @@ export function useStageFrame(shelf: Readonly<ShallowRef<HTMLElement | null>>) {
     '--z': zoom.value,
   }))
   function pin(e: PointerEvent) {
-    if ((e.target as Element).closest('.resizer'))
+    if (e.isPrimary && e.button === 0 && (e.target as Element).closest('.resizer'))
       frozen.value = { ...space.value }
   }
   useEventListener(window, ['pointerup', 'pointercancel', 'blur', 'lostpointercapture'], () => {

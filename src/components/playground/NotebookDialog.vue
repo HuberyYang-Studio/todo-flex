@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type StudioLinksView from './StudioLinks.vue'
 import { cases } from '~/data/experiments'
 import { containerProperties, numberProp } from '~/data/flexProperties'
 
@@ -16,7 +17,23 @@ const names: Record<string, string> = {
   sizes: '容器尺寸',
 }
 
-const StudioLinks = defineAsyncComponent(() => import('./StudioLinks.vue'))
+const StudioLinks = shallowRef<typeof StudioLinksView>()
+const loadingLinks = ref(false)
+
+async function loadLinks() {
+  if (StudioLinks.value || loadingLinks.value)
+    return
+  loadingLinks.value = true
+  try {
+    StudioLinks.value = (await import('./StudioLinks.vue')).default
+  }
+  catch {
+    StudioLinks.value = undefined
+  }
+  finally {
+    loadingLinks.value = false
+  }
+}
 
 const host = ref<HTMLDialogElement>()
 const pop = ref('')
@@ -30,6 +47,8 @@ function changeSize(p: (typeof dims)[number], e: Event) {
 }
 function open(name: string) {
   pop.value = name
+  if (name === 'sites')
+    loadLinks()
   host.value?.showModal()
   nextTick(() => {
     const dialog = host.value
@@ -60,7 +79,20 @@ defineExpose({ open, close })
           <i class="i-carbon-close" />
         </button>
       </header>
-      <StudioLinks v-if="pop === 'sites'" />
+      <template v-if="pop === 'sites'">
+        <StudioLinks v-if="StudioLinks" />
+        <p v-else-if="loadingLinks" role="status">
+          正在加载工作室站点…
+        </p>
+        <div v-else class="links-error">
+          <p role="alert">
+            工作室站点加载失败，请检查网络后重试。
+          </p>
+          <button class="confirm" @click="loadLinks">
+            重试
+          </button>
+        </div>
+      </template>
       <div v-if="pop === 'examples'" class="caseList">
         <button v-for="(sample, k) in cases" :key="sample[0]" @click="emit('load', k)">
           <span class="sample" :class="`ex${k}`"><i /><i /><i /></span>{{ sample[0]

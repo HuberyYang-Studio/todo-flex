@@ -22,7 +22,7 @@ function clamp(value: number, { min, max }: { min: number, max: number }): numbe
 }
 
 function onPointerdown(event: PointerEvent): void {
-  if (origin.value)
+  if (origin.value || !event.isPrimary || event.button !== 0)
     return
   origin.value = {
     scale: Number(getComputedStyle(event.currentTarget as HTMLElement).getPropertyValue('--scale')) || 1,

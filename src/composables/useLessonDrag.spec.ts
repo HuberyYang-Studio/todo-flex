@@ -22,3 +22,35 @@ it('无活动指针时取消不产生提交', () => {
   })
   scope.stop()
 })
+
+it('指针按下前先提交输入，拖动取消时恢复新起点', () => {
+  const scope = effectScope()
+  const input = document.createElement('input')
+  const stage = document.createElement('div')
+  stage.innerHTML = '<div></div><div class="stage-item"><button class="pickBlock"></button></div>'
+  document.body.append(input, stage)
+  try {
+    const amount = ref(1)
+    input.addEventListener('blur', () => {
+      amount.value = 4
+    })
+    input.focus()
+    const drag = scope.run(() =>
+      useLessonDrag(ref(true), ref(0), amount, ref(-1), ref(false), (n) => {
+        amount.value = n
+      }),
+    )!
+    const target = stage.querySelector('button')!
+    target.addEventListener('pointerdown', drag.begin)
+    target.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, pointerId: 1 }))
+    expect(drag.pencil.value?.start).toBe(4)
+    amount.value = 5
+    drag.cancel()
+    expect(amount.value).toBe(4)
+  }
+  finally {
+    scope.stop()
+    input.remove()
+    stage.remove()
+  }
+})

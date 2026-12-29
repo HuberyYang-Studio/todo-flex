@@ -29,12 +29,16 @@ function commit(x: string | number) {
 }
 // 尺寸观测会触发重绘，在失焦提交前保留输入法和键入中的临时值。
 const draft = ref<string>()
-function abandon(e: KeyboardEvent) {
-  const node = e.target as HTMLInputElement
+const editor = useTemplateRef<HTMLInputElement>('editor')
+function abandon() {
+  const node = editor.value
+  if (!node || (node !== document.activeElement && draft.value === undefined))
+    return
   node.value = String(value)
   draft.value = undefined
   node.blur()
 }
+defineExpose({ abandon })
 function changeOrigin(e: Event) {
   const input = e.target as HTMLInputElement
   const typed = input.value.trim().replace(/px$/, '')
@@ -124,6 +128,7 @@ function numeric(e: Event, p: Quantity) {
       </button>
       <input
         v-if="learning && p.kind === 'text'"
+        ref="editor"
         type="text"
         inputmode="numeric"
         :aria-label="p.cssName"
@@ -131,13 +136,14 @@ function numeric(e: Event, p: Quantity) {
         :value="draft ?? value"
         @input="draft = ($event.target as HTMLInputElement).value"
         @blur="draft = undefined"
-        @keydown.esc="abandon($event)"
+        @keydown.esc="abandon()"
         @focus="($event.target as HTMLInputElement).select()"
         @change="changeOrigin"
         @keydown.enter="!$event.isComposing && ($event.target as HTMLInputElement).blur()"
       >
       <input
         v-else-if="p.kind === 'text'"
+        ref="editor"
         :aria-label="p.cssName"
         :aria-describedby="`help${p.key}`"
         type="text"
@@ -145,13 +151,14 @@ function numeric(e: Event, p: Quantity) {
         :maxlength="p.maxLength"
         @input="draft = ($event.target as HTMLInputElement).value"
         @blur="draft = undefined"
-        @keydown.esc="abandon($event)"
+        @keydown.esc="abandon()"
         @focus="($event.target as HTMLInputElement).select()"
         @change="basisInput($event, p)"
         @keydown.enter="!$event.isComposing && ($event.target as HTMLInputElement).blur()"
       >
       <input
         v-else
+        ref="editor"
         :aria-label="p.cssName"
         :aria-describedby="`help${p.key}`"
         type="number"
@@ -161,7 +168,7 @@ function numeric(e: Event, p: Quantity) {
         :step="p.step"
         @input="draft = ($event.target as HTMLInputElement).value"
         @blur="draft = undefined"
-        @keydown.esc="abandon($event)"
+        @keydown.esc="abandon()"
         @change="numeric($event, p)"
         @keydown.enter="!$event.isComposing && ($event.target as HTMLInputElement).blur()"
       >

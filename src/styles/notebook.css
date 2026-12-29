@@ -719,6 +719,11 @@ dialog[open],
   border-radius: 50%;
   background: var(--soft);
 }
+.links-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .links {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

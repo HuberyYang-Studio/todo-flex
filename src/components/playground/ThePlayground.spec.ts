@@ -131,6 +131,34 @@ describe('同标签页练习链接', () => {
     vi.useRealTimers()
   })
 
+  it('回退到同一字段时，放弃未提交的草稿', async () => {
+    const app = mount(ThePlayground, { attachTo: document.body })
+    try {
+      await navigate('/#lesson=2&step=90')
+      const input = app.get<HTMLInputElement>('.stepper input')
+      input.element.focus()
+      input.element.value = '77'
+      await input.trigger('input')
+      await navigate('/#lesson=2&step=60', 'popstate')
+      expect(app.get<HTMLInputElement>('.stepper input').element.value).toBe('60px')
+      expect(useFlexState().state.items[1].basis).toBe('60px')
+    }
+    finally { app.unmount() }
+  })
+
+  it('只为明确出错的练习链接提示恢复首题', async () => {
+    const app = mount(ThePlayground)
+    try {
+      await navigate('/#other')
+      expect(app.find('.toast').exists()).toBe(false)
+      await navigate('/#lesson=2&step=0')
+      expect(app.get('.toast').text()).toContain('首题')
+      await navigate('/#lesson=0&step=0')
+      expect(app.find('.toast').exists()).toBe(false)
+    }
+    finally { app.unmount() }
+  })
+
   it('切题、同题换档与去掉片段均服从新地址，0 份也能恢复', async () => {
     const app = mount(ThePlayground)
     try {

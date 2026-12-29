@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import type { Entry } from '~/data/entry'
 import type { Control } from '~/data/notebookControls'
 import face from '~/assets/face.svg'
 import art from '~/assets/mascot.webp?inline'
 import { MAX_ITEMS } from '~/core/constants'
 import { px } from '~/core/labels'
 import { encode } from '~/core/urlCodec'
+import { initialEntry } from '~/data/entry'
 import { cases, caseState, freeState, quests } from '~/data/experiments'
 import { catalog } from '~/data/notebookControls'
 import { paperMotion } from '~/visual/motion'
 
-const { state, replaceState, selectItem, addItem, removeItem, css, shareIssue } = useFlexState()
+const { state, replaceState, selectItem, addItem, removeItem, css } = useFlexState()
 const book = useNotebook()
 const { mode, field, at } = book
 const {
@@ -47,6 +49,7 @@ const { info, feedback } = useFeedback(mode, field)
 const { frame, zoom, board, frozen, pin } = useStageFrame(useTemplateRef<HTMLElement>('shelf'))
 const { scrubbing } = useFlip()
 const dialog = useTemplateRef('dialog')
+const fields = useTemplateRef('fields')
 const sheet = computed(() =>
   (learning.value
     ? [q.value.key]
@@ -106,9 +109,12 @@ function currentLink() {
   return learning.value ? `#lesson=${round.value}&step=${amount.value}` : encode(state)
 }
 const share = useShareUrl(currentLink, (entry) => {
+  // 同题换档会复用输入框，跨题卸载又可能触发 change。先丢弃旧地址的草稿。
+  fields.value?.forEach(control => control?.abandon())
   dialog.value?.close()
   book.back()
   toast.value = ''
+  showIssue(entry.issue)
   if (entry.kind === 'lesson') {
     lesson(entry.index, entry.step)
     return
@@ -118,7 +124,6 @@ const share = useShareUrl(currentLink, (entry) => {
   replaceState(entry.state)
   mode.value = 'item'
   field.value = 'grow'
-  showIssue(entry.issue)
 })
 function load(k = -1, variant = false) {
   if (k >= 0) {
@@ -199,11 +204,13 @@ function detail(id: string) {
 }
 
 onScopeDispose(() => clearTimeout(pending))
-function showIssue(issue: typeof shareIssue.value) {
-  if (issue)
+function showIssue(issue: Entry['issue']) {
+  if (issue === 'lesson')
+    flash('练习链接参数无效，已恢复首题')
+  else if (issue)
     flash(`${{ version: '链接版本无法识别', missing: '链接缺少参数', content: '链接参数无效' }[issue]}，已恢复默认布局`)
 }
-onMounted(() => showIssue(shareIssue.value))
+onMounted(() => showIssue(initialEntry.issue))
 function blank(e: MouseEvent) {
   if ((e.target as Element).closest('.stage-item,.resizer,button,input,select'))
     return
@@ -411,6 +418,7 @@ function retry() {
           <div :key="learning ? q.key : mode" class="paper" tabindex="0" aria-label="属性列表">
             <PropertyField
               v-for="p in sheet"
+              ref="fields"
               :key="mode + p.key + (learning ? '' : active.id)"
               :p="p"
               :learning="learning"

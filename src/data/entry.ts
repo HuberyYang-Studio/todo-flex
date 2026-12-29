@@ -1,6 +1,6 @@
 import { decodeOrDefault } from '~/core/urlCodec'
 
-export type Entry = { kind: 'lesson', index: number, step: number }
+export type Entry = { kind: 'lesson', index: number, step: number, issue?: 'lesson' }
   | ({ kind: 'free' } & ReturnType<typeof decodeOrDefault>)
 
 export function readEntry(search: string, hash: string): Entry {
@@ -16,7 +16,8 @@ export function readEntry(search: string, hash: string): Entry {
     if (index === 2 ? step >= 10 && step <= 120 : step <= 10)
       return { kind: 'lesson', index, step }
   }
-  return { kind: 'lesson', index: 0, step: 1 }
+  const fallback = { kind: 'lesson', index: 0, step: 1 } as const
+  return new URLSearchParams(fragment).has('lesson') ? { ...fallback, issue: 'lesson' } : fallback
 }
 
 export const initialEntry = typeof location === 'undefined'

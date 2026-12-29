@@ -11,8 +11,12 @@ it('查询优先，兼读原型自由布局', () => {
   expect(readEntry('', '#lesson=1&step=2')).toEqual({ kind: 'lesson', index: 1, step: 2 })
 })
 
-it.each(['', '#lesson=3&step=0', '#lesson=0&step=11', '#lesson=2&step=9', '#lesson=2&step=59x', '#lesson=1&step=1.5'])('非法练习恢复首题 %s', (hash) => {
+it.each(['', '#other'])('普通入口不提示链接错误 %s', (hash) => {
   expect(readEntry('', hash)).toEqual({ kind: 'lesson', index: 0, step: 1 })
+})
+
+it.each(['#lesson=3&step=0', '#lesson=0&step=11', '#lesson=2&step=9', '#lesson=2&step=59x', '#lesson=1&step=1.5'])('非法练习恢复首题并提示 %s', (hash) => {
+  expect(readEntry('', hash)).toEqual({ kind: 'lesson', index: 0, step: 1, issue: 'lesson' })
 })
 
 it.each(['?v=1', '?v=2', legacy.replace('80px', 'invalid')])('错误分享整条拒绝 %s', (query) => {

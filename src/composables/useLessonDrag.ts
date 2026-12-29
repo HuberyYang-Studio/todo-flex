@@ -21,6 +21,9 @@ export function useLessonDrag(
     const node = (e.target as Element).closest<HTMLElement>('.stage-item:nth-child(2) .pickBlock')
     if (!node || !learning.value || pencil.value || !e.isPrimary || e.button !== 0)
       return
+    // 浏览器要到 pointerdown 之后才自动失焦，先让输入框提交再记录撤销起点。
+    if (document.activeElement instanceof HTMLInputElement)
+      document.activeElement.blur()
     node.setPointerCapture(e.pointerId)
     pencil.value = {
       id: e.pointerId,

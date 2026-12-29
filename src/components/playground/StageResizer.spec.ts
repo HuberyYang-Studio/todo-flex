@@ -15,11 +15,21 @@ describe('stageResizer', () => {
     useFlexState().resetState()
   })
 
+  it.each([[1, true], [2, true], [0, false]] as const)('忽略按键 %i 或非主指针（主指针 %s）', async (button, isPrimary) => {
+    const wrapper = mount(StageResizer)
+    try {
+      await wrapper.get('button').trigger('pointerdown', { button, isPrimary, pointerId: 1, clientX: 100, clientY: 100 })
+      firePointer('pointermove', 160, 130)
+      expect(useFlexState().state.container).toMatchObject({ width: 720, height: 320 })
+    }
+    finally { wrapper.unmount() }
+  })
+
   it('拖拽同时改变容器的宽和高', async () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { isPrimary: true, pointerId: 1, clientX: 100, clientY: 100 })
     firePointer('pointermove', 160, 130)
 
     expect(state.container.width).toBe(780)
@@ -30,7 +40,7 @@ describe('stageResizer', () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { isPrimary: true, pointerId: 1, clientX: 100, clientY: 100 })
     firePointer('pointerup', 100, 100)
     firePointer('pointermove', 500, 500)
 
@@ -42,7 +52,7 @@ describe('stageResizer', () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 0, clientY: 0 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { isPrimary: true, pointerId: 1, clientX: 0, clientY: 0 })
     firePointer('pointermove', -9999, -9999)
     expect(state.container.width).toBe(numberProp(containerProperties, 'width').min)
     expect(state.container.height).toBe(numberProp(containerProperties, 'height').min)
@@ -60,7 +70,7 @@ describe('stageResizer', () => {
     const wrapper = mount(StageResizer, { attachTo: document.body })
     const handle = wrapper.get('[data-testid="stage-resizer"]')
 
-    await handle.trigger('pointerdown', { pointerId: 1, clientX: 0, clientY: 0 })
+    await handle.trigger('pointerdown', { isPrimary: true, pointerId: 1, clientX: 0, clientY: 0 })
     firePointer('pointerup', 0, 0)
 
     expect(document.activeElement).toBe(handle.element)
@@ -104,7 +114,7 @@ describe('stageResizer 的区间取自属性表', () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 0, clientY: 0 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { isPrimary: true, pointerId: 1, clientX: 0, clientY: 0 })
     firePointer('pointermove', 9999, 0)
     expect(state.container.width).toBe(1000)
 
@@ -118,7 +128,7 @@ it('缩放按按下时的比例换算，拖动期间不重取比例', async () =
   const wrapper = mount(StageResizer, { attachTo: document.body })
   const button = wrapper.get('button')
   button.element.style.setProperty('--scale', '0.5')
-  await button.trigger('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 })
+  await button.trigger('pointerdown', { isPrimary: true, pointerId: 1, clientX: 100, clientY: 100 })
   button.element.style.setProperty('--scale', '1')
   firePointer('pointermove', 120, 100)
   expect(state.container.width).toBe(760)
