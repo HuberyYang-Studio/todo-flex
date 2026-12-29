@@ -20,7 +20,7 @@ useShareUrl()
         <a
           data-testid="repo-link"
           class="icon-btn"
-          href="https://github.com/HuberyYang-Space/todo-flex"
+          href="https://github.com/HuberyYang-Studio/todo-flex"
           target="_blank"
           rel="noopener noreferrer"
           title="在 GitHub 上查看源码"

@@ -1,8 +1,8 @@
 # todo-flex
 
 [![在线演示](https://img.shields.io/badge/%F0%9F%9A%80-在线演示-0891b2?style=flat-square)](https://flex.huberyyang.site/)
-[![star badge](https://img.shields.io/static/v1?label=%F0%9F%8C%9F&message=If%20Useful&style=flat-square&color=BC4E99)](https://github.com/HuberyYang-Space/todo-flex)
-[![license](https://img.shields.io/github/license/HuberyYang-Space/todo-flex?style=flat-square)](https://opensource.org/license/MIT)
+[![star badge](https://img.shields.io/static/v1?label=%F0%9F%8C%9F&message=If%20Useful&style=flat-square&color=BC4E99)](https://github.com/HuberyYang-Studio/todo-flex)
+[![license](https://img.shields.io/github/license/HuberyYang-Studio/todo-flex?style=flat-square)](https://opensource.org/license/MIT)
 
 todo-flex（Flex 演示）是 HuberyYang Studio（HuberyYang 工作室）的开源交互作品。调一调 CSS Flexbox 属性，就能逐步算出每个盒子的尺寸，再和浏览器实际渲染的结果对照。
 

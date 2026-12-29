@@ -9,10 +9,10 @@
   "homepage": "https://flex.huberyyang.site/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HuberyYang-Space/todo-flex.git"
+    "url": "git+https://github.com/HuberyYang-Studio/todo-flex.git"
   },
   "bugs": {
-    "url": "https://github.com/HuberyYang-Space/todo-flex/issues"
+    "url": "https://github.com/HuberyYang-Studio/todo-flex/issues"
   },
   "keywords": [
     "css",

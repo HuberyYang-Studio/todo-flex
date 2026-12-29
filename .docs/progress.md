@@ -4,9 +4,11 @@
 
 ## 当前状态
 
+- 2026-12-29 本地将源码链接、徽章及仓库元数据更新为 `HuberyYang-Studio/todo-flex`，保留旧分享链接迁移说明。隔离副本通过 725 项测试、ESLint、类型检查、构建及 PWA 检查，产物已核对新地址。未部署或验证线上页面。
+
 - [Flex 演示](https://flex.huberyyang.site/) 是 HuberyYang Studio（HuberyYang 工作室）的开源交互作品。技术决策和验证记录留在本仓库，品牌事项按[协作目录](./codex-context/README.md#品牌与工作室协作)核对。
 - 2026-10-09 起进入长期维护期，处理缺陷、安全更新和用户已确认的优化。新增功能按具体需求另行确认。
-- 迁移前的 Pages 版本为 [`1227b5b`](https://github.com/HuberyYang-Space/todo-flex/actions/runs/51544685849)（2026-12-24）。推送到 `main` 后，[部署工作流](../.github/workflows/deploy.yml)依次运行 lint、测试和构建，再发布至工作室服务器。
+- 迁移前的 Pages 版本为 [`1227b5b`](https://github.com/HuberyYang-Studio/todo-flex/actions/runs/51544685849)（2026-12-24）。推送到 `main` 后，[部署工作流](../.github/workflows/deploy.yml)依次运行 lint、测试和构建，再发布至工作室服务器。
 
 ## 待办
 
@@ -50,7 +52,7 @@
 
 - **本地构建**　浏览器使用[透明站标](../public/favicon.svg)，安装图标使用[B 版贴纸](../brand/)。`pnpm build` 生成带内容指纹的清单和 20 组共 40 张 iOS 横竖屏启动图，执行[资源校验](../scripts/check-pwa.mjs)。安装标识、启动入口与作用域均为 `/todo-flex/`。未注册 Service Worker，未增加网页启动层。
 - **本地验证**　`pnpm lint`、`pnpm test`（725 项）和 `pnpm build` 通过。Chrome 159 可解析清单，普通打开未请求启动图。选中 A 并切换推导面板，理论值和实际值均为 80px。
-- **生产验证**　按当日发布记录，[部署任务](https://github.com/HuberyYang-Space/todo-flex/actions/runs/51544685849)完成。线上盒子 A 理论值和实际值均为 80px，可切换推导与明细面板。安装后的真机表现见[待办](#待办)。
+- **生产验证**　按当日发布记录，[部署任务](https://github.com/HuberyYang-Studio/todo-flex/actions/runs/51544685849)完成。线上盒子 A 理论值和实际值均为 80px，可切换推导与明细面板。安装后的真机表现见[待办](#待办)。
 
 ## 2026-12-25 品牌协作接入
 
@@ -63,8 +65,8 @@
 
 ## 2026-12-25 迁入工作室域名
 
-- [首次发布](https://github.com/HuberyYang-Space/todo-flex/actions/runs/51743237576) `309e8fa` 已在 [Flex 演示](https://flex.huberyyang.site/) 验收。[部署和回退](architecture.md#静态发布与回退)以静态版本为单位。生产入口与清单统一使用根路径，原分享参数编码不变。新会话已自动加载域名、章程和发布规则。
+- [首次发布](https://github.com/HuberyYang-Studio/todo-flex/actions/runs/51743237576) `309e8fa` 已在 [Flex 演示](https://flex.huberyyang.site/) 验收。[部署和回退](architecture.md#静态发布与回退)以静态版本为单位。生产入口与清单统一使用根路径，原分享参数编码不变。新会话已自动加载域名、章程和发布规则。
 - 本机 Node.js 24.13.0、pnpm 11.23.0。旧产物被根路径断言拦截，新产物通过。运行 `pnpm test`（41 个文件、725 项）、`pnpm lint`、`pnpm build` 和 `python3 -B -m unittest discover -s deploy -v`（4 项）通过。旧提交模拟跳过，损坏包拒收，连续发布、回退、健康检查异常和终止信号均验证。三次 Nginx 配置检查通过，平滑重载前后 7 个相邻站点入口均为 200。
 - 公网 HTTP 308 保留查询参数，HTTPS 首页与 49 份引用资源可读，含 40 张启动图。不存在的路径及资源均为 404。无头 Chrome 实测 A 从 80px 增至 536px，分享重开一致。博客案例理论 58.7px，三个盒子实际均为 120px。独立应用窗口实测 `display-mode: standalone`，浏览器未报告安装条件错误。未做设备安装或 iOS 真机冷启动验收。
-- [博客](https://github.com/HuberyYang-Space/my-blog/actions/runs/51743920406)和[三版个人主页](https://github.com/HuberyYang-Space/about-me/actions/runs/51744298309)已发布。后台 Chrome 在五个页面核对六处链接，文章查询串保持一致，实际案例和 CSS 高亮通过。博客本地构建使用与已有 SQLite 模块匹配的 Node.js 26。主页发布首次遇到 React 复制提示末次观测为 5.98px，期望为 0。原提交下完整 React 首页测试连续三次通过，远端第二次通过，未修改动效或断言，首次偏差原因未确认。
+- [博客](https://github.com/HuberyYang-Studio/my-blog/actions/runs/51743920406)和[三版个人主页](https://github.com/HuberyYang-Studio/about-me/actions/runs/51744298309)已发布。后台 Chrome 在五个页面核对六处链接，文章查询串保持一致，实际案例和 CSS 高亮通过。博客本地构建使用与已有 SQLite 模块匹配的 Node.js 26。主页发布首次遇到 React 复制提示末次观测为 5.98px，期望为 0。原提交下完整 React 首页测试连续三次通过，远端第二次通过，未修改动效或断言，首次偏差原因未确认。
 - 旧站已撤销。GitHub 回读 `has_pages=false`，Pages 接口 404。清除 22 条旧部署记录、1 份 Pages 产物和专属环境，保留普通工作流历史与新站生产环境。旧首页和旧带参链接均返回 404，新站两者均为 200。仓库主页与工作室品牌表已更新。
