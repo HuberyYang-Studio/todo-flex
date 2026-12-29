@@ -7,12 +7,18 @@ from pathlib import Path
 
 from publish import deploy
 
+DIST = Path(__file__).resolve().parents[1] / "dist"
+
 
 def packet(version, **extra):
     name = f"assets/app-{version * 8}.js"
     files = {"index.html": f'<script type="module" src="/{name}"></script>', name: version, **extra}
+    return pack(version, files)
+
+
+def pack(version, files):
     data = io.BytesIO()
-    with zipfile.ZipFile(data, "w") as archive:
+    with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for key, value in files.items():
             archive.writestr(key, value)
     body = data.getvalue()
@@ -28,6 +34,15 @@ class PublishTest(unittest.TestCase):
 
     def release(self, stream, rollback=None, check=lambda path: None):
         deploy(self.site, stream, rollback, check)
+
+    @unittest.skipUnless(DIST.is_dir(), "先运行 pnpm build 生成发布包")
+    def test_production_bundle(self):
+        files = {"index.html": (DIST / "index.html").read_bytes()}
+        for asset in (DIST / "assets").rglob("*"):
+            if asset.is_file():
+                files[asset.relative_to(DIST).as_posix()] = asset.read_bytes()
+        self.release(pack("a", files))
+        self.assertEqual((self.link / "index.html").read_bytes(), files["index.html"])
 
     def test_rotation_and_rollback(self):
         for version in "aabc":

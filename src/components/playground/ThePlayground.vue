@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Control } from '~/data/notebookControls'
 import face from '~/assets/face.svg'
-import art from '~/assets/mascot.webp'
+import art from '~/assets/mascot.webp?inline'
 import { MAX_ITEMS } from '~/core/constants'
 import { px } from '~/core/labels'
 import { encode } from '~/core/urlCodec'
