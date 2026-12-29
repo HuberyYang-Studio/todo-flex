@@ -19,7 +19,7 @@ describe('stageResizer', () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { clientX: 100, clientY: 100 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 })
     firePointer('pointermove', 160, 130)
 
     expect(state.container.width).toBe(780)
@@ -30,7 +30,7 @@ describe('stageResizer', () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { clientX: 100, clientY: 100 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 })
     firePointer('pointerup', 100, 100)
     firePointer('pointermove', 500, 500)
 
@@ -42,7 +42,7 @@ describe('stageResizer', () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { clientX: 0, clientY: 0 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 0, clientY: 0 })
     firePointer('pointermove', -9999, -9999)
     expect(state.container.width).toBe(numberProp(containerProperties, 'width').min)
     expect(state.container.height).toBe(numberProp(containerProperties, 'height').min)
@@ -60,19 +60,19 @@ describe('stageResizer', () => {
     const wrapper = mount(StageResizer, { attachTo: document.body })
     const handle = wrapper.get('[data-testid="stage-resizer"]')
 
-    await handle.trigger('pointerdown', { clientX: 0, clientY: 0 })
+    await handle.trigger('pointerdown', { pointerId: 1, clientX: 0, clientY: 0 })
     firePointer('pointerup', 0, 0)
 
     expect(document.activeElement).toBe(handle.element)
   })
 
-  // 它不响应键盘，留在 Tab 序列里就是一个按了没反应的按钮；键盘改用设置区的宽高滑块
-  it('手柄不进 Tab 序列，可访问名称指向宽高滑块', () => {
+  // 它不响应键盘，留在 Tab 序列里就是一个按了没反应的按钮；键盘改用尺寸弹窗
+  it('手柄不进 Tab 序列，可访问名称指向尺寸按钮', () => {
     const handle = mount(StageResizer).get('[data-testid="stage-resizer"]')
 
     expect(handle.attributes('tabindex')).toBe('-1')
-    expect(handle.attributes('aria-label')).toContain('width')
-    expect(handle.attributes('aria-label')).toContain('height')
+    expect(handle.attributes('aria-label')).toContain('调整容器尺寸')
+    expect(handle.attributes('aria-label')).toContain('键盘')
   })
 
   it('方向键不改尺寸，也不拦截浏览器的默认行为', async () => {
@@ -104,10 +104,24 @@ describe('stageResizer 的区间取自属性表', () => {
     const { state } = useFlexState()
     const wrapper = mount(StageResizer, { attachTo: document.body })
 
-    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { clientX: 0, clientY: 0 })
+    await wrapper.get('[data-testid="stage-resizer"]').trigger('pointerdown', { pointerId: 1, clientX: 0, clientY: 0 })
     firePointer('pointermove', 9999, 0)
     expect(state.container.width).toBe(1000)
 
     firePointer('pointerup', 0, 0)
   })
+})
+
+it('缩放按按下时的比例换算，拖动期间不重取比例', async () => {
+  const { state, resetState } = useFlexState()
+  resetState()
+  const wrapper = mount(StageResizer, { attachTo: document.body })
+  const button = wrapper.get('button')
+  button.element.style.setProperty('--scale', '0.5')
+  await button.trigger('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 })
+  button.element.style.setProperty('--scale', '1')
+  firePointer('pointermove', 120, 100)
+  expect(state.container.width).toBe(760)
+  firePointer('pointerup', 120, 100)
+  wrapper.unmount()
 })

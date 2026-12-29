@@ -23,8 +23,7 @@ describe('overlayLayer', () => {
     useFlexState().resetState()
     useFlexState().state.container.width = 400
     useFlexState().state.container.height = 200
-    const { visible, setHovered } = useOverlay()
-    visible.value = true
+    const { setHovered } = useOverlay()
     setHovered(null)
     useMeasure().measured.value = fakeMeasured()
   })
@@ -94,13 +93,6 @@ describe('overlayLayer', () => {
     const wrapper = mount(OverlayLayer)
     expect(wrapper.find('#overlay-stripes-x-forward').attributes('patternTransform')).toBeUndefined()
     expect(wrapper.find('#overlay-stripes-y-forward').attributes('patternTransform')).toBe('rotate(90)')
-  })
-
-  it('关掉开关后整层不渲染', async () => {
-    const wrapper = mount(OverlayLayer)
-    useOverlay().visible.value = false
-    await wrapper.vm.$nextTick()
-    expect(wrapper.find('[data-testid="overlay"]').exists()).toBe(false)
   })
 
   it('还没有观测结果时不渲染，不用 0 冒充', async () => {

@@ -86,8 +86,19 @@ describe('useMeasure', () => {
     const target = ref(stage)
     scope.run(() => useMeasure().observeStage(target))
     await nextTick()
+    if (stage)
+      FakeResizeObserver.latest.trigger()
     return target
   }
+
+  it('首帧等排版完成再读数，挂载时不强制全页布局', async () => {
+    const stage = buildStage()
+    scope.run(() => useMeasure().observeStage(ref(stage)))
+    await nextTick()
+    expect(useMeasure().measured.value).toBeNull()
+    FakeResizeObserver.latest.trigger()
+    expect(useMeasure().measured.value?.width).toBe(600)
+  })
 
   it('接上演示区后采出容器与每个盒子的尺寸和位置', async () => {
     await observe(buildStage())
@@ -150,6 +161,16 @@ describe('useMeasure', () => {
     FakeResizeObserver.latest.trigger()
 
     expect(useMeasure().measured.value!.items[0].width).toBe(340)
+  })
+
+  it('元素身份没变时不重复绑定观测', async () => {
+    const stage = buildStage()
+    await observe(stage)
+    const observer = FakeResizeObserver.latest
+    const before = observer.disconnectCount
+    useFlexState().state.items[1].grow = 2
+    await nextTick()
+    expect(observer.disconnectCount).toBe(before)
   })
 
   it('盒子只挪位置不变尺寸时也重新采样', async () => {

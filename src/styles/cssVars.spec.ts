@@ -9,9 +9,6 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = resolve(process.cwd())
 
-/** shiki 把这两个变量写在每个 token 的行内样式上，定义方不在本仓库 */
-const RUNTIME_PROVIDED = new Set(['--shiki-light', '--shiki-dark'])
-
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -61,7 +58,7 @@ describe('css 自定义属性的读写闭合', () => {
 
   it('每一个被读取的变量都有定义方', () => {
     const undefinedVars = [...reads]
-      .filter(([name]) => !defs.has(name) && !RUNTIME_PROVIDED.has(name))
+      .filter(([name]) => !defs.has(name))
       .map(([name, files]) => `${name} ← ${[...new Set(files)].join(', ')}`)
 
     expect(undefinedVars).toEqual([])

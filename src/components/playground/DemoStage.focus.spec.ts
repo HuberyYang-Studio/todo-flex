@@ -16,7 +16,7 @@ describe('demoStage 删除后的焦点', () => {
   // 被删的元素带着焦点一起消失，焦点会掉回 body，键盘用户得从页面开头重新 Tab 过来
   it('删除后焦点落到补位的盒子上，删的是末尾就落到新的末尾', async () => {
     const wrapper = mount(DemoStage, { attachTo: document.body })
-    const focusedId = (): string | undefined => (document.activeElement as HTMLElement | null)?.dataset.itemId
+    const focusedId = (): string | undefined => document.activeElement?.closest<HTMLElement>('[data-item-id]')?.dataset.itemId
 
     await wrapper.findAll('[data-testid="stage-item"]')[1].trigger('keydown', { key: 'Delete' })
     await nextTick()

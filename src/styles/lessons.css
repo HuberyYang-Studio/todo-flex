@@ -1,0 +1,1532 @@
+.paths,
+.quest,
+.split h3,
+.parts,
+.sum,
+.answers,
+.takeaway,
+.parts span {
+  display: flex;
+  align-items: center;
+}
+.paths {
+  gap: 18px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.paths button {
+  position: relative;
+  isolation: isolate;
+  min-height: 39px;
+}
+.paths button[aria-pressed='true']:after,
+.quest h2:after,
+.split em:after,
+.sum span:last-child b:after {
+  content: '';
+  position: absolute;
+  inset: 53% -6% 2%;
+  background: #c7dc99;
+  clip-path: polygon(3% 8%, 96% 0, 100% 78%, 67% 89%, 1% 100%, 3% 75%, 0 29%);
+  rotate: -2deg;
+  z-index: -1;
+  transform-origin: left;
+  animation: paint 0.36s both;
+}
+.paths button[aria-pressed='true'] {
+  color: #34462c;
+}
+.quest {
+  gap: 15px;
+  padding: 0 5px;
+  min-height: 64px;
+}
+.quest .num {
+  font: 900 italic 23px/1 Georgia;
+  display: grid;
+  place-items: center;
+  background: #fbda75;
+  outline: 1.6px solid;
+  outline-offset: 2px;
+  border-radius: 53% 47% 46% 54%;
+  width: 44px;
+  height: 41px;
+  rotate: -8deg;
+}
+.quest h2 {
+  position: relative;
+  width: fit-content;
+  isolation: isolate;
+  font-size: clamp(20px, 2vw, 31px);
+  line-height: 1.36;
+  letter-spacing: 0.3px;
+}
+.quest h2:after {
+  background: #ffdf82;
+  inset: 64% -3% 0;
+}
+.quest span {
+  color: #76634e;
+  font-size: 14px;
+  font-weight: 650;
+}
+.quest button {
+  margin-left: auto;
+  font-weight: 780;
+  font-size: 14px;
+  min-height: 37px;
+  padding-inline: 12px;
+  background: #fff6d6;
+  border: 1.6px solid #806653;
+  border-radius: 44% 52% 48% 47% / 49% 41% 55% 52%;
+  rotate: 3deg;
+}
+.solved .quest .num,
+.solved .quest h2:after {
+  background: #bfdc98;
+}
+.learning .bar:disabled {
+  opacity: 1;
+}
+.learning .tabs button {
+  min-width: clamp(76px, 6.5vw, 112px);
+}
+.learning .tabs button:first-child {
+  background: #ffe08b;
+}
+.learning .tabs button:nth-child(2) {
+  background: #f8bca7;
+}
+.learning .tabs button:last-child {
+  background: #c2d8f9;
+}
+.learning .paper .entry {
+  flex: 0 0 auto;
+  padding-block: clamp(9px, 2vh, 22px);
+}
+.learning .settings:before {
+  width: 15%;
+  right: 0;
+  pointer-events: none;
+}
+.ledger {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 15px;
+  padding: 12px 10px 8px;
+  --green: #33613d;
+  font-weight: 700;
+}
+.split h3 {
+  font-size: 17px;
+  gap: 8px;
+}
+.split em {
+  font: 900 italic 22px Georgia;
+  position: relative;
+  isolation: isolate;
+}
+.split em:after {
+  background: #ffde76;
+}
+.strip {
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  gap: 2px;
+  margin: 13px 0 10px;
+  box-shadow: 0 2px 0 #76573126;
+}
+.strip i {
+  border-radius: 3px;
+  flex-basis: 0;
+  box-shadow: inset 0 0 0 1.25px #6b523b;
+  background: repeating-linear-gradient(-58deg, #fffbef50 0 2px, transparent 2px 5px), var(--c);
+}
+.strip i:first-child,
+.parts span:first-child {
+  --c: var(--one);
+}
+.strip i:nth-child(2),
+.parts span:nth-child(2) {
+  --c: var(--two);
+}
+.strip i:last-child,
+.parts span:last-child {
+  --c: var(--three);
+}
+.strip i[style='flex-grow: 0;'] {
+  display: none;
+}
+.parts,
+.sum {
+  justify-content: space-between;
+}
+.parts span {
+  gap: 3px;
+  font-size: clamp(12px, 1.03vw, 17px);
+}
+.parts b {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50% 42% 51% 40%;
+  background: var(--c);
+  font: 900 italic 16px Georgia;
+}
+.sum {
+  border-block: 1px dashed #a58a645c;
+  padding: clamp(14px, 2.5vh, 29px) 0;
+  gap: 4px;
+}
+.sum span {
+  color: #685240;
+  text-align: center;
+  font-size: 14px;
+}
+.sum b,
+.sum i {
+  display: block;
+  color: #393025;
+  font: 800 clamp(18px, 1.6vw, 25px) Georgia;
+}
+.sum i {
+  padding-top: 17px;
+}
+.sum b {
+  margin-top: 5px;
+  position: relative;
+  isolation: isolate;
+}
+.sum span:last-child b {
+  color: #a42b19;
+  animation: write 0.32s var(--ease);
+}
+.sum span:last-child b:after {
+  background: #ffe59c;
+}
+.reflection {
+  font-size: 16px;
+  min-height: 114px;
+  line-height: 1.5;
+}
+.reflection strong {
+  display: block;
+  font-weight: 820;
+  color: var(--green);
+}
+.reflection p,
+.reflection small {
+  display: block;
+  font-size: 14px;
+  padding-top: 6px;
+  font-weight: 600;
+}
+.answers,
+.takeaway {
+  gap: 9px;
+  margin-top: 8px;
+}
+.answers button,
+.next {
+  min-height: 36px;
+  border: 1.3px solid #735a40;
+  padding: 4px 14px;
+  border-radius: 7px 9px 6px 10px;
+  box-shadow: 0 2px #70553b;
+  background: #fff9e5;
+  font-size: 15px;
+}
+.answers button:hover,
+.next {
+  background: #ffdf83;
+}
+.answers button[aria-pressed='true'] {
+  background: #ffcfbf;
+}
+.reflection small {
+  color: #9b3219;
+  font-size: 13px;
+}
+.takeaway {
+  justify-content: space-between;
+}
+.takeaway .next {
+  padding: 4px 9px;
+}
+.paw {
+  width: 19%;
+  color: #b83922;
+  rotate: -15deg;
+  animation: stamp var(--time-stamp) var(--ease) both;
+}
+.ledger,
+.learning .entry {
+  animation: sheet var(--time-sheet) ease-out;
+}
+.lab .stage-item {
+  isolation: isolate;
+}
+.lab .stage-item:hover .stage-box {
+  rotate: -1.7deg;
+  translate: 0 -3px;
+  scale: 1;
+  transition:
+    rotate var(--time-hover),
+    translate var(--time-hover);
+}
+.learning .stage-item:nth-child(2) {
+  z-index: 2;
+}
+.learning .stage-item:nth-child(2) .stage-box {
+  rotate: 0deg;
+  scale: 1;
+  translate: 0;
+  outline-color: #315987;
+  box-shadow:
+    inset 0 -3px 0 #5b79b746,
+    1px 3px 4px #694b3630;
+}
+.learning .stage-item:nth-child(2) .pickBlock {
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.grip {
+  position: absolute;
+  inset: 43% 2.5% auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.grip i {
+  width: 8px;
+  height: 9px;
+  background: #30517f;
+  clip-path: polygon(100% 0, 100% 100%, 19% 50%);
+  animation: tug 2.6s 2 ease-in-out;
+}
+.grip i:last-child {
+  rotate: 180deg;
+}
+.goal {
+  position: absolute;
+  top: calc(100% + 12px);
+  height: 5px;
+  border: solid #31604a;
+  border-width: 0 1.4px 1.4px;
+  left: 0;
+  text-align: center;
+  pointer-events: none;
+  color: #265138;
+  white-space: nowrap;
+  font: 800 10px var(--font-sans);
+}
+.goal b {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  translate: -50%;
+  line-height: 1.15;
+}
+.glint {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: clip;
+}
+.glint:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(113deg, transparent 28%, #fff9 42%, transparent 44%, #fff7 48%, transparent 56%);
+  animation: glint 0.45s both;
+}
+.stage-item:has(.glint) .face {
+  animation: delight var(--time-face) var(--ease);
+}
+.stage-item:has(.glint) .stage-box:before {
+  animation: tape 0.44s var(--ease);
+}
+.dragging .stage-item:nth-child(2) .stage-box {
+  box-shadow: 0 6px 6px #68452d47;
+  translate: 0 -2px;
+}
+.solved .stage-item:nth-child(2) .stage-box {
+  outline-color: #407249;
+  outline-width: 2px;
+}
+.solved .stage-item:nth-child(2) :is(.smile, .eyes) {
+  display: none;
+}
+.solved .stage-item:nth-child(2) :is(.mouth, .joy) {
+  display: block;
+}
+.solved .stage-item:nth-child(2) .readPx:after {
+  content: '';
+  position: absolute;
+  inset: -1px -3px;
+  border-radius: 52% 42%;
+  border: 1.5px solid #ae3118;
+  rotate: -5deg;
+  animation: paint var(--time-circle) both;
+  pointer-events: none;
+}
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 8px;
+  width: 5px;
+  rotate: calc(var(--n) * 25.71deg);
+  animation: pop 0.69s calc(var(--n) * 6ms) cubic-bezier(0.1, 0.65, 0.27, 1) both;
+  background: #b33122;
+}
+.burst i:nth-child(even) {
+  background: #e8a718;
+  clip-path: polygon(50% 0, 66% 34%, 100% 50%, 66% 66%, 50% 100%, 33% 66%, 0 50%, 33% 34%);
+  width: 11px;
+  height: 13px;
+}
+.burst i:nth-child(3n) {
+  background: #427858;
+}
+.solved .quest .num {
+  animation: stamp 0.36s var(--ease);
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-94px) rotate(130deg);
+  }
+}
+@keyframes stamp {
+  0% {
+    scale: 1.5;
+    opacity: 0;
+  }
+  45% {
+    scale: 0.9;
+    opacity: 1;
+  }
+  78% {
+    scale: 1.1;
+  }
+}
+@keyframes tape {
+  35% {
+    translate: 2px -3px;
+    scale: 1.06;
+  }
+  80% {
+    translate: 0 1px;
+  }
+}
+@keyframes glint {
+  0% {
+    translate: -105%;
+  }
+  100% {
+    translate: 105%;
+  }
+}
+@keyframes delight {
+  38% {
+    scale: 1.12 0.8;
+  }
+  72% {
+    scale: 0.94 1.15;
+  }
+}
+@keyframes sheet {
+  from {
+    opacity: 0.45;
+    translate: 0 -5px;
+  }
+}
+@keyframes tug {
+  25%,
+  65% {
+    translate: 3px;
+  }
+  45%,
+  85% {
+    translate: 0;
+  }
+}
+@keyframes write {
+  from {
+    translate: 0 -4px;
+    opacity: 0.5;
+  }
+}
+@keyframes paint {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@media (max-width: 1150px) {
+  .paths {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .paths i {
+    display: none;
+  }
+  .notebook nav {
+    gap: 12px;
+  }
+  .learning .tabs button {
+    font-size: 15px;
+  }
+  .takeaway strong {
+    font-size: 14px;
+  }
+  .takeaway .next {
+    font-size: 14px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1010px) {
+  .notebook nav span,
+  .notebook nav a {
+    display: none;
+  }
+  .notebook nav button {
+    min-width: 32px;
+  }
+  .notebook .quest {
+    gap: 9px;
+  }
+  .quest h2 {
+    font-size: 17px;
+  }
+  .quest span {
+    font-size: 12px;
+  }
+  .quest .num {
+    width: 31px;
+    height: 30px;
+    font-size: 17px;
+  }
+  .quest button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 800px) {
+  .lab.notebook .topbar:has(.paths) {
+    flex-wrap: wrap;
+    height: 86px;
+    gap: 0;
+  }
+  .paths {
+    width: 100%;
+    order: 3;
+    justify-content: center;
+    gap: 28px;
+  }
+  .paths button {
+    min-height: 34px;
+  }
+  .lab.notebook.learning .settings {
+    flex-basis: clamp(272px, 42dvh, 380px);
+  }
+  .notebook.learning .tabs {
+    position: relative;
+    left: auto;
+    top: auto;
+  }
+  .notebook.learning .tabs button {
+    min-width: 28%;
+    height: 35px;
+  }
+  .notebook.learning .paper .entry {
+    padding: 5px;
+  }
+  .lab.notebook .quest {
+    gap: 9px;
+    min-height: 49px;
+    padding: 0 3px;
+  }
+  .quest h2 {
+    font-size: 18px;
+  }
+  .quest span {
+    font-size: 12px;
+  }
+  .quest .num {
+    font-size: 16px;
+    width: 30px;
+    height: 30px;
+  }
+  .quest button {
+    font-size: 13px;
+    gap: 3px;
+    padding-inline: 6px;
+    min-height: 33px;
+  }
+  .learning .viewport {
+    overflow: visible;
+  }
+  .learning .explanation {
+    min-height: 45px;
+  }
+  .ledger {
+    gap: 7px;
+    padding: 4px 6px 8px;
+  }
+  .split h3 {
+    font-size: 13px;
+  }
+  .split em {
+    font-size: 15px;
+  }
+  .strip {
+    height: 16px;
+    margin: 4px 0;
+  }
+  .parts b {
+    font-size: 13px;
+    width: 18px;
+    height: 18px;
+  }
+  .parts span {
+    font-size: 12px;
+  }
+  .sum {
+    padding: 5px 0;
+  }
+  .sum span {
+    font-size: 12px;
+  }
+  .sum b {
+    font-size: 16px;
+    margin-top: 1px;
+  }
+  .reflection {
+    font-size: 14px;
+    min-height: 68px;
+  }
+  .reflection p,
+  .reflection small {
+    font-size: 12px;
+    padding-top: 2px;
+  }
+  .answers,
+  .takeaway {
+    margin-top: 3px;
+  }
+  .answers button,
+  .next {
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .paw {
+    width: 43px;
+  }
+}
+@media (max-width: 800px) and (max-height: 750px) {
+  .lab.notebook.learning .settings {
+    flex-basis: 268px;
+  }
+  .ledger {
+    gap: 4px;
+  }
+  .sum {
+    display: none;
+  }
+  .reflection {
+    min-height: 0;
+  }
+  .lab.notebook .topbar:has(.paths) {
+    height: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab .burst,
+  .lab .glint {
+    display: none;
+  }
+  .lab .stage-item:hover .stage-box {
+    rotate: none;
+    translate: none;
+  }
+}
+.learning .tagDelta {
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: -5deg;
+  color: #453326;
+  text-shadow: 0 0 2px #fff;
+  white-space: nowrap;
+  font: 900 9.7px/14px var(--font-mono);
+  pointer-events: none;
+  animation: ink 0.36s var(--ease) both;
+}
+.learning .stage-item:nth-child(2) .tagDelta {
+  rotate: 4deg;
+  color: #213f73;
+}
+.learning .stage-item .stage-box:before {
+  width: min(96%, max(49px, 52%));
+  left: 50%;
+  translate: -50% 0;
+}
+.learning .stage-item:has(.glint) .stage-box:before {
+  animation: peel 0.43s var(--ease);
+}
+@keyframes peel {
+  40% {
+    scale: 1.09 1.2;
+    box-shadow: 2px 4px 5px #4f371855;
+  }
+}
+@keyframes ink {
+  0% {
+    scale: 1.4;
+    opacity: 0.25;
+  }
+  60% {
+    scale: 0.96;
+  }
+}
+.dragging .tagDelta {
+  background: #fff8e6db;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.dragging .strip i {
+  animation: stroke 0.7s linear infinite;
+}
+@keyframes stroke {
+  to {
+    background-position: 12px 0;
+  }
+}
+.dragging .grip i {
+  scale: 1.34;
+}
+.solved .grip i {
+  opacity: 0.5;
+}
+.solved .reflection:not(:has(.takeaway)) {
+  animation: write 0.34s var(--ease);
+}
+.learning .stage-item:nth-child(2) .pickBlock:hover .grip i {
+  scale: 1.25;
+}
+.learning .stage-item .glint {
+  z-index: 1;
+  pointer-events: none;
+}
+.learning .stage-item .stage-box {
+  z-index: 0;
+}
+.learning .parts span {
+  white-space: nowrap;
+}
+.learning .strip {
+  overflow: hidden;
+}
+.learning .stage-item:nth-child(2) .face {
+  transition: rotate 0.14s;
+}
+.learning.dragging .stage-item:nth-child(2) .face {
+  rotate: 8deg;
+}
+.learning.correct .goal b {
+  background: #d7e8b4;
+}
+@media (max-width: 800px) {
+  .lab.notebook.learning main {
+    gap: 9px;
+  }
+  .lab.notebook.learning .explanation {
+    margin-bottom: 0;
+  }
+  .learning .tagDelta {
+    font-size: 10.5px;
+  }
+  .learning .goal b {
+    font-size: 11px;
+  }
+  .learning .reflection small {
+    line-height: 1.24;
+  }
+  .learning .explanation span {
+    line-height: 1.4;
+  }
+}
+@media (max-width: 800px) and (max-height: 750px) {
+  .lab.notebook.learning .settings {
+    flex-basis: 279px;
+  }
+  .lab.notebook.learning .sum {
+    display: flex;
+    padding: 4px 0;
+  }
+  .sum span {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .sum b {
+    font-size: 14px;
+    margin-top: 0;
+  }
+  .sum i {
+    font-size: 13px;
+    padding-top: 0;
+  }
+  .learning .paper .entry {
+    padding-block: 3px;
+  }
+}
+@media (max-width: 365px) {
+  .sum span {
+    font-size: 11px;
+  }
+  .sum b {
+    font-size: 12px;
+  }
+  .lab.notebook .quest h2 {
+    font-size: 16px;
+  }
+  .quest span {
+    font-size: 11px;
+  }
+  .quest button {
+    padding-inline: 4px;
+  }
+  .quest button i {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning.dragging .stage-item:nth-child(2) .face {
+    rotate: none;
+  }
+}
+.notebook.learning .explanation.clue {
+  background: #ffe7cf;
+  color: #832b17;
+}
+.lab.notebook.learning .stage-item .stage-box:before {
+  display: none;
+}
+.lab.notebook.learning .stage-item .tagDelta {
+  width: min(96%, max(51px, 52%));
+  text-align: center;
+  background:
+    repeating-linear-gradient(90deg, #fff7 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(#fff7 0 4px, transparent 4px 8px), color-mix(in srgb, var(--face) 72%, white);
+  box-shadow: 0 1px 2px #59332447;
+}
+@media (max-width: 800px) {
+  .lab.notebook.learning .explanation {
+    height: 50px;
+    min-height: 50px;
+  }
+  .lab.notebook.learning .explanation span {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .lab.notebook.learning .paper {
+    padding-bottom: 6px;
+    mask-image: none;
+  }
+}
+.lab.notebook .popup header {
+  top: 0;
+  padding: 9px 0 10px;
+  box-shadow: 0 1px #b08f623b;
+}
+.lab.notebook .popup {
+  padding-top: 6px;
+}
+.lab.notebook .popup header button {
+  width: 40px;
+  height: 40px;
+}
+.lab.notebook .popup header button:hover {
+  background: #ffdf86;
+}
+.lab.notebook dialog::backdrop {
+  backdrop-filter: none;
+  background: #30241761;
+}
+.lab.notebook dialog[open] {
+  animation: openSheet var(--time-dialog) cubic-bezier(0.16, 0.8, 0.23, 1);
+}
+@keyframes openSheet {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    rotate: -0.5deg;
+  }
+}
+.lab.notebook .caseList button:active,
+.lab.notebook .links a:active {
+  background: #fce6aa;
+}
+.lab.notebook .paths button,
+.lab.notebook .tabs button,
+.lab.notebook nav button {
+  white-space: nowrap;
+}
+.lab.notebook nav .cases {
+  gap: 0;
+}
+.cases i:first-child {
+  margin-right: 6px;
+}
+.cases i:last-child {
+  margin-left: 5px;
+}
+.cases b {
+  font-weight: inherit;
+}
+.lab.notebook .paths button[aria-pressed='true']:after {
+  background: #cadf9d;
+}
+.lab.notebook .portion {
+  margin-left: auto;
+  font-size: 12px;
+  color: #735e4d;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lab.notebook .portion b {
+  font: 800 13px var(--font-mono);
+  color: #264775;
+  white-space: nowrap;
+}
+.lab.notebook .learning .strip,
+.lab.notebook .strip {
+  gap: 0;
+  background: #faf2dc;
+  box-shadow: 0 2px #77543127;
+}
+.lab.notebook .strip i {
+  border-radius: 1px;
+  min-width: 0;
+}
+.lab.notebook .strip i.empty {
+  display: none;
+}
+.lab.notebook .strip i:nth-child(2) {
+  background-color: #a8cafb;
+}
+.lab.notebook .parts {
+  font-variant-numeric: tabular-nums;
+}
+.lab.notebook .tabMark {
+  display: inline-block;
+  font-size: 0.98em;
+}
+.lab.notebook .tabs button:focus-visible,
+.lab.notebook .stepper button:focus-visible,
+.lab.notebook .next:focus-visible,
+.lab.notebook .answers button:focus-visible {
+  outline: 2px solid #304a89;
+  outline-offset: 1px;
+}
+.lab.notebook .stepper button:not(:disabled):active,
+.lab.notebook .answers button:active,
+.lab.notebook button.next:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: none;
+}
+.lab.notebook .reflection {
+  position: relative;
+}
+.lab.notebook .reflection p {
+  font-weight: 560;
+  color: #5b4d42;
+  line-height: 1.7;
+}
+.lab.notebook .reflection strong {
+  width: fit-content;
+  background: linear-gradient(176deg, transparent 61%, #cbdf9e77 62%, #d5e8b0a1 86%, transparent 88%);
+}
+.lab.notebook .answers button[aria-pressed='true'] {
+  border-style: dashed;
+  color: #772517;
+}
+.lab.notebook .answers button {
+  transition:
+    background 0.14s,
+    transform 0.14s;
+}
+.lab.notebook .stage-item .glint:after {
+  background: linear-gradient(115deg, transparent 29%, #fffcdd4f 43%, transparent 44%, #fffff646 48%, transparent 60%);
+  animation-duration: var(--time-glint);
+}
+.lab.notebook .tagDelta {
+  animation-duration: var(--time-tape);
+  animation-timing-function: ease-out;
+}
+.lab.notebook.dragging .tagDelta,
+.lab.notebook.dragging .sum b {
+  animation: none;
+}
+.lab.notebook .dragging .strip i,
+.lab.notebook.dragging .strip i {
+  animation: none;
+}
+.lab.notebook .burst i {
+  animation-duration: var(--time-confetti);
+}
+.lab.notebook .stage-item:has(.pickBlock:focus-visible) {
+  z-index: 5;
+}
+.lab.notebook .stage-item .pickBlock:focus-visible {
+  outline: 1.6px dashed #234576;
+  outline-offset: -4px;
+}
+.lab.notebook .stage-item .readPx:focus-visible {
+  outline: 1.5px dashed #234576;
+  outline-offset: 1px;
+}
+.lab.notebook .goal {
+  z-index: 1;
+}
+.lab.notebook .goal:before,
+.lab.notebook .goal:after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.lab.notebook .goal:before {
+  left: -2px;
+}
+.lab.notebook .goal:after {
+  right: -2px;
+}
+.lab.notebook .learning .stage-item .tagDelta {
+  letter-spacing: -0.25px;
+}
+.lab.notebook .learned {
+  color: #35603d;
+}
+.lab.notebook .stage-item .readPx {
+  font-variant-numeric: tabular-nums;
+}
+.lab.notebook .quest h2 {
+  font-weight: 830;
+}
+.lab.notebook .takeaway strong {
+  white-space: nowrap;
+}
+@media (min-width: 801px) and (max-width: 1140px) {
+  .lab.notebook .portion {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .lab.notebook .portion b {
+    font-size: 11px;
+  }
+  .lab.notebook .split h3 {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .lab.notebook .split em {
+    font-size: 17px;
+  }
+  .lab.notebook .paper .ledger {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 800px) {
+  .lab.notebook .paper .entry .stepper button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .lab.notebook .topbar nav {
+    gap: 5px;
+  }
+  .lab.notebook nav button {
+    min-width: 36px;
+    min-height: 40px;
+  }
+  .lab.notebook .portion b {
+    font-size: 12px;
+  }
+  .lab.notebook .portion {
+    font-size: 11px;
+  }
+  .lab.notebook .answers button,
+  .lab.notebook .next {
+    min-height: 36px;
+  }
+  .lab.notebook .quest button {
+    min-height: 36px;
+  }
+  .lab.notebook.learning main {
+    gap: 8px;
+  }
+  .lab.notebook.learning .settings {
+    margin-top: 0;
+  }
+  .lab.notebook.learning .entry .stepper input {
+    font-size: 16px;
+  }
+  .lab.notebook .learning .goal b {
+    font-size: 12px;
+  }
+  .lab.notebook .ledger {
+    padding-inline: 6px;
+  }
+  .lab.notebook .tagDelta {
+    font-size: 10px;
+    letter-spacing: -0.35px;
+  }
+  .lab.notebook .explanation {
+    font-size: 13px;
+  }
+  .lab.notebook .readPx {
+    padding-block: 3px;
+  }
+  .lab.notebook .learning .paper {
+    overflow-x: hidden;
+  }
+  .lab.notebook .paths button {
+    min-height: 36px;
+  }
+  .lab.notebook .topbar:has(.paths) {
+    height: 82px;
+  }
+}
+@media (max-width: 800px) and (max-height: 760px) {
+  .lab.notebook.learning .settings {
+    flex-basis: 269px;
+  }
+  .lab.notebook.learning .reflection {
+    min-height: 0;
+  }
+  .lab.notebook.learning .reflection p {
+    line-height: 1.35;
+    padding-top: 2px;
+  }
+  .lab.notebook.learning .ledger {
+    gap: 4px;
+    padding-block: 1px 3px;
+  }
+  .lab.notebook.learning .paper .entry {
+    padding-block: 3px;
+  }
+  .lab.notebook.learning .sum {
+    padding: 3px 0;
+  }
+  .lab.notebook.learning .paper {
+    padding-bottom: 3px;
+  }
+}
+@media (max-width: 370px) {
+  .lab.notebook nav .cases b {
+    display: none;
+  }
+  .lab.notebook .portion {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .lab.notebook .portion b {
+    font-size: 11px;
+  }
+  .lab.notebook .topbar nav {
+    gap: 1px;
+  }
+  .lab.notebook .quest button i {
+    display: none;
+  }
+  .lab.notebook .takeaway {
+    gap: 6px;
+  }
+  .lab.notebook .takeaway strong {
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) and (max-height: 642px) {
+  .lab.notebook {
+    min-height: 560px;
+  }
+  .lab.notebook.learning .settings {
+    flex-basis: 256px;
+  }
+  .lab.notebook .quest h2 {
+    font-size: 16px;
+  }
+  .lab.notebook .quest span {
+    font-size: 11px;
+  }
+  .lab.notebook.learning .quest {
+    min-height: 39px;
+  }
+  .lab.notebook.learning .explanation {
+    height: 42px;
+    min-height: 42px;
+  }
+  .lab.notebook.learning .explanation span {
+    font-size: 11.5px;
+  }
+  .lab.notebook.learning .topbar:has(.paths) {
+    height: 74px;
+  }
+  .lab.notebook.learning .reflection p {
+    display: none;
+  }
+  .lab.notebook.learning .tagDelta {
+    font-size: 11px;
+  }
+  .lab.notebook.learning .ledger {
+    padding-block: 0;
+  }
+  .lab.notebook.learning .reflection {
+    font-size: 12px;
+  }
+  .lab.notebook.learning .answers button {
+    min-height: 34px;
+  }
+}
+@media (min-width: 601px) and (max-height: 575px) {
+  .lab.notebook {
+    min-height: 350px;
+    padding: 5px 10px 12px 15px;
+    --control: 34px;
+  }
+  .lab.notebook .shell {
+    padding: 0 10px 0 21px;
+    border-radius: 12px;
+  }
+  .lab.notebook .spine {
+    width: 28px;
+    left: -10px;
+  }
+  .lab.notebook .spine i {
+    height: 7px;
+  }
+  .lab.notebook .topbar,
+  .lab.notebook .topbar:has(.paths) {
+    height: 46px;
+    padding: 0 3px;
+    flex-wrap: nowrap;
+  }
+  .lab.notebook .topbar h1 b {
+    font-size: 25px;
+  }
+  .lab.notebook .topbar h1 span {
+    display: none;
+  }
+  .lab.notebook .topbar h1 img {
+    width: 26px;
+  }
+  .lab.notebook .paths {
+    width: auto;
+    order: 0;
+    font-size: 13px;
+    gap: 13px;
+  }
+  .lab.notebook .paths i,
+  .lab.notebook nav span,
+  .lab.notebook nav a,
+  .lab.notebook .topbar .cases i:first-child {
+    display: none;
+  }
+  .lab.notebook .topbar nav {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .lab.notebook .main,
+  .lab.notebook main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(265px, 39%, 363px);
+    gap: 14px;
+    padding: 6px 0;
+  }
+  .lab.notebook .play {
+    min-height: 0;
+  }
+  .lab.notebook .settings,
+  .lab.notebook.learning .settings {
+    padding: 0 4px 0 17px;
+    margin: 0;
+    min-height: 0;
+    rotate: none;
+  }
+  .lab.notebook .settings:before {
+    display: none;
+  }
+  .lab.notebook .settings .tabs {
+    position: relative;
+    inset: auto;
+    gap: 4px;
+    flex: none;
+  }
+  .lab.notebook .settings .tabs button,
+  .lab.notebook .settings .tabs button[aria-pressed='true'] {
+    height: 32px;
+    min-width: 30%;
+    font-size: 14px;
+  }
+  .lab.notebook .settings .paper {
+    mask-image: none;
+    padding: 0;
+  }
+  .lab.notebook .settings .entry {
+    padding: 4px;
+    gap: 2px;
+  }
+  .lab.notebook .settings .entry .help {
+    line-height: 1.3;
+    font-size: 12px;
+  }
+  .lab.notebook .settings .entry .key {
+    font-size: 13px;
+  }
+  .lab.notebook .entry .stepper button {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .lab.notebook .entry .stepper input {
+    width: 40px;
+  }
+  .lab.notebook .entry .stepper.basis input {
+    width: 59px;
+  }
+  .lab.notebook .entry .stepper {
+    gap: 3px;
+  }
+  .lab.notebook .play .quest {
+    min-height: 42px;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .lab.notebook .quest h2 {
+    font-size: 16px;
+  }
+  .lab.notebook .quest span {
+    font-size: 11px;
+  }
+  .lab.notebook .quest .num {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .lab.notebook .quest button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .lab.notebook .quest button i {
+    display: none;
+  }
+  .lab.notebook .explanation,
+  .lab.notebook.learning .explanation {
+    margin: 0 0 0 15%;
+    height: auto;
+    min-height: 44px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .lab.notebook .explanation .mascot {
+    width: 18%;
+    left: -19%;
+  }
+  .lab.notebook .explanation strong {
+    margin-left: auto;
+  }
+  .lab.notebook .explanation strong small {
+    display: none;
+  }
+  .lab.notebook .ledger {
+    gap: 4px;
+    padding: 3px 4px;
+  }
+  .lab.notebook .split h3,
+  .lab.notebook .reflection {
+    font-size: 13px;
+    gap: 3px;
+    min-height: 0;
+  }
+  .lab.notebook .split em {
+    font-size: 15px;
+  }
+  .lab.notebook .portion {
+    font-size: 10px;
+  }
+  .lab.notebook .portion b {
+    font-size: 11px;
+  }
+  .lab.notebook .strip {
+    height: 15px;
+    margin: 3px 0;
+  }
+  .lab.notebook .parts span,
+  .lab.notebook .sum span {
+    font-size: 11px;
+  }
+  .lab.notebook .parts b {
+    font-size: 13px;
+    width: 18px;
+    height: 18px;
+  }
+  .lab.notebook .sum {
+    display: flex;
+    padding: 3px 0;
+  }
+  .lab.notebook .sum span {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .lab.notebook .sum b,
+  .lab.notebook .sum i {
+    font-size: 13px;
+    margin: 0;
+    padding: 0;
+  }
+  .lab.notebook .reflection p {
+    line-height: 1.3;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  .lab.notebook .takeaway,
+  .lab.notebook .answers {
+    margin-top: 2px;
+  }
+  .lab.notebook .paw {
+    width: 36px;
+  }
+  .lab.notebook .reflection button {
+    font-size: 12px;
+    min-height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab.notebook *,
+  .lab.notebook *:before,
+  .lab.notebook *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (max-width: 600px) and (max-height: 642px) {
+  .lab.notebook.learning .settings {
+    flex-basis: 242px;
+  }
+  .lab.notebook.learning .reflection {
+    min-height: 20px;
+  }
+  .lab.notebook.learning .sum {
+    padding: 1px 0;
+  }
+  .lab.notebook.learning .tagDelta {
+    font-size: 12px;
+  }
+  .lab.notebook.learning .goal b {
+    font-size: 13px;
+  }
+  .lab.notebook.learning .stage-item .readPx {
+    font-size: clamp(10px, 18cqw, 17px);
+  }
+  .lab.notebook.learning .explanation span {
+    font-size: 11.8px;
+  }
+  .lab.notebook.learning .topbar:has(.paths) {
+    height: 72px;
+  }
+}
+@media (min-width: 801px) and (min-height: 576px) and (max-height: 698px) {
+  .lab.notebook .ledger {
+    gap: 8px;
+    padding-block: 6px;
+  }
+  .lab.notebook .reflection {
+    min-height: 80px;
+  }
+  .lab.notebook .reflection p {
+    line-height: 1.4;
+  }
+  .lab.notebook .sum {
+    padding-block: 10px;
+  }
+  .lab.notebook .strip {
+    height: 24px;
+    margin: 7px 0;
+  }
+  .lab.notebook .entry.active {
+    padding-block: 8px;
+  }
+}
+.lab.notebook .inkCheck {
+  width: 1em;
+  height: 1em;
+  display: block;
+  color: #2b5838;
+  flex: none;
+}
+.lab.notebook .num .inkCheck {
+  width: 64%;
+  height: 72%;
+}
+.lab.notebook .inkCheck path {
+  stroke-dasharray: 40;
+  animation: inkCheck var(--time-check) ease-out both;
+}
+@keyframes inkCheck {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 600px) and (max-height: 642px) {
+  .lab.notebook.learning .settings {
+    flex-basis: 250px;
+  }
+  .lab.notebook.learning .paper .ledger {
+    gap: 2px;
+  }
+  .lab.notebook.learning .paper .entry {
+    padding-block: 2px;
+  }
+  .lab.notebook.learning .strip {
+    margin-block: 2px;
+  }
+  .lab.notebook.learning .takeaway .paw {
+    width: 34px;
+  }
+  .lab.notebook.learning .takeaway,
+  .lab.notebook.learning .answers {
+    margin-top: 2px;
+  }
+}

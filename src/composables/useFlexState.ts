@@ -4,14 +4,14 @@ import { DEFAULT_FONT_SIZE, MAX_ITEMS } from '~/core/constants'
 import { emitCss } from '~/core/cssEmit'
 import { createDefaultItem, createDefaultState } from '~/core/defaults'
 import { deriveLayout } from '~/core/deriveLayout'
-import { decodeOrDefault } from '~/core/urlCodec'
+import { initialEntry } from '~/data/entry'
 
 /**
  * 必须在模块加载这一刻读地址栏：晚到 onMounted 会先闪一帧默认布局，
  * 还会让 GSAP Flip 把这一帧当成真实的布局变化播一遍过渡。
  */
 function readInitialUrl(): { state: FlexState, issue: ShareIssue | null } {
-  return typeof location === 'undefined' ? { state: createDefaultState(), issue: null } : decodeOrDefault(location.search)
+  return initialEntry.kind === 'free' ? initialEntry : { state: createDefaultState(), issue: null }
 }
 
 const initial = readInitialUrl()
@@ -64,11 +64,16 @@ function dismissShareIssue(): void {
   shareIssue.value = null
 }
 
+function replaceState(next: FlexState): void {
+  Object.assign(state, next)
+  sequence = Math.max(sequence, ...next.items.map(item => Number(item.id.split('-')[1]) || 0))
+}
+
 function resetState(): void {
   Object.assign(state, createDefaultState())
   sequence = state.items.length
 }
 
 export function useFlexState() {
-  return { state, selectedItem, derived, css, shareIssue, dismissShareIssue, selectItem, addItem, removeItem, resetState }
+  return { state, selectedItem, derived, css, shareIssue, dismissShareIssue, selectItem, addItem, removeItem, replaceState, resetState }
 }

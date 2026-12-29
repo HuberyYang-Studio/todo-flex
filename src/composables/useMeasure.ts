@@ -43,46 +43,62 @@ function observeStage(target: MaybeRefOrGetter<HTMLElement | undefined | null>):
     activeStage = null
   }
 
-  // 盒子会增删，每次重新登记全部观测目标，省去追踪哪些已失效
-  function attach(stage: HTMLElement): void {
+  // 同一批节点只采样。元素被替换时即使数量没变，也要更新观测目标。
+  function attach(stage: HTMLElement, nodes: Element[]): void {
     observer?.disconnect()
     observer?.observe(stage)
-    for (const el of stage.querySelectorAll<HTMLElement>('[data-item-id]'))
-      observer?.observe(el)
+    for (const el of nodes) observer?.observe(el)
   }
 
-  function sample(stage: HTMLElement): void {
-    attach(stage)
-    if (pauseDepth > 0)
-      return
-    measured.value = readStage(stage)
-  }
-
-  watch(() => toValue(target), (stage) => {
-    detach()
-
-    if (!stage) {
-      measured.value = null
-      return
+  let targets: Element[] = []
+  function bindTargets(stage: HTMLElement): void {
+    const nodes = Array.from(stage.querySelectorAll('[data-item-id]'))
+    if (
+      stage !== targets[0]
+      || nodes.length + 1 !== targets.length
+      || nodes.some((el, i) => el !== targets[i + 1])
+    ) {
+      attach(stage, nodes)
+      targets = [stage, ...nodes]
     }
+  }
 
-    observer = new ResizeObserver(() => {
-      if (pauseDepth > 0)
+  watch(
+    () => toValue(target),
+    (stage) => {
+      detach()
+      targets = []
+      measured.value = null
+
+      if (!stage)
         return
-      measured.value = readStage(stage)
-    })
-    activeStage = stage
-    // 旧演示区没跑完的动画留下的挂起就此作废，不清零的话新演示区永远采不到数
-    pauseDepth = 0
-    sample(stage)
-  }, { immediate: true, flush: 'post' })
+
+      observer = new ResizeObserver(() => {
+        if (pauseDepth > 0)
+          return
+        measured.value = readStage(stage)
+      })
+      activeStage = stage
+      // 旧演示区没跑完的动画留下的挂起就此作废，不清零的话新演示区永远采不到数
+      pauseDepth = 0
+      bindTargets(stage)
+    },
+    { immediate: true, flush: 'post' },
+  )
 
   // ResizeObserver 只报尺寸变化：改 justify-content 只挪位置，增删盒子会改变观测目标，都得靠状态变化兜底
-  watch(state, () => {
-    const stage = toValue(target)
-    if (stage)
-      sample(stage)
-  }, { deep: true, flush: 'post' })
+  watch(
+    state,
+    () => {
+      const stage = toValue(target)
+      if (!stage)
+        return
+      bindTargets(stage)
+      if (!pauseDepth)
+        measured.value = readStage(stage)
+    },
+    { deep: true, flush: 'post' },
+  )
 
   onScopeDispose(detach)
 }

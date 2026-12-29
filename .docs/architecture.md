@@ -19,12 +19,15 @@ state ──→ 渲染 ──→ 观测 ──→ 诊断 ──→ 展示
 | --- | --- | --- |
 | 纯逻辑 | [`src/core/`](../src/core/) | 零 DOM、零 vue。推导：`resolveBasis` → `splitLines` → `distribute`，由 `deriveLayout` 组装；`explain` 把单个盒子的推导编排成公式展开的步骤。观测后处理：`measuredLines`（按浏览器实际断行分组）、`diagnostics`（理论 vs 实际）、`overlay`（叠加层几何）。其余：`cssEmit` 生成导出 CSS、`styleMap` 状态 → 内联样式、`urlCodec` 分享链接、`basisSyntax` basis 的保守解析、`axis` 主轴 / 交叉轴换算、`labels` 盒子标签与数字格式 |
 | 元信息 | [`flexProperties.ts`](../src/data/flexProperties.ts) | 属性表：控件、默认值、取值区间、basis 的 `check` 都只在这里写一份 |
-| 状态与观测 | [`src/composables/`](../src/composables/) | `useFlexState` 模块级单例，全站唯一状态源，`derived` / `css` 是它的 computed；`useMeasure` 观测层；`useDiagnostics` 明细表与推导页共用的诊断与文案；`useFlip` 动画；`useShareUrl` 写回地址栏 |
-| 视图 | [`src/components/playground/`](../src/components/playground/) | 只渲染与转发事件。`DemoStage` 是真实 flex 容器，`PropertyField` 是表驱动的通用控件，`ComparePanel` 承载明细表 / 推导过程两个标签页 |
+| 状态与观测 | [状态](../src/composables/useFlexState.ts) · [观测](../src/composables/useMeasure.ts) · [读数](../src/composables/useReadings.ts) | 唯一可写布局派生理论值和 CSS。按元素 ID 关联实测、理论和诊断，字母索引只表示文档顺序 |
+| 交互 | [练习](../src/composables/useLesson.ts) · [拖动](../src/composables/useLessonDrag.ts) · [案例](../src/composables/useNotebook.ts) | 练习保存题号、档位与回答，案例暂存进入前的快照。共用真实布局和控件，切换前取消未提交的拖动 |
+| 视图 | [实验簿](../src/components/playground/ThePlayground.vue) · [舞台](../src/components/playground/DemoStage.vue) · [字段](../src/components/playground/PropertyField.vue) · [尺寸推导](../src/components/playground/SizeDetail.vue) | 根据属性表和场景选择控件。复制失败时提供可选中文本，工作室导航按需加载 |
+
+[练习和案例数据](../src/data/experiments.ts)只提供初值、目标与解释。命中检查等待本次实测更新，三个尺寸均与推导相差不到 0.05px，再按未舍入的目标判定。拖动中只更新读数，松手才可答题。[动效](../src/composables/useFlip.ts)只对适合过渡的重排使用 Flip，连续调值、增删与减少动态不能污染测量。
 
 依赖方向的两条隐式约束：
 
-- `basisSyntax` 自身零 import，它是 `data/` 唯一依赖的 core 模块；反过来依赖属性表的 `defaults` / `urlCodec` 才不会成环
+- `basisSyntax` 自身零 import，属性表只依赖此解析器，入口和练习数据在属性表外组装；反过来依赖属性表的 `defaults` / `urlCodec` 才不会成环
 - 推导引擎的常量从零依赖的 `constants` 取，不经 `defaults`，整条推导链才不间接依赖属性表
 
 ## 推导引擎
@@ -35,7 +38,7 @@ state ──→ 渲染 ──→ 观测 ──→ 诊断 ──→ 展示
 
 - **不模拟 `min-width: auto`**（红线 3），收缩下限只有 0
 - 容器里有要到运行期才能确定的 basis（`calc()`、`vw`、`ch` 等）时，整个容器的理论值都给 `null`
-- **`explainItem` 只编排不重算**：每一步的结果都取自 `deriveLayout` 的输出，最后一步因此必然等于明细表的理论值。
+- **`explainItem` 只编排不重算**：每一步的结果都取自 `deriveLayout` 的输出，最后一步因此必然等于推导摘要的理论值。
   [explain.spec.ts](../src/core/explain.spec.ts) 的随机守卫断言同源、每步代入自洽、各分支都命中过；
   [DerivationSteps.spec.ts](../src/components/playground/DerivationSteps.spec.ts) 把推导页显示的代入当算式复算
 
@@ -71,11 +74,15 @@ ResizeObserver 只通知重采，不读它的 `borderBoxSize`（尺寸只在回�
 ## 分享链接
 
 [urlCodec.ts](../src/core/urlCodec.ts)：`?v=1&c=<容器>&i=<盒子>&sel=<选中索引>`。容器字段按固定顺序用 `.` 分隔，盒子之间用 `,`、字段之间用 `-`，长值走短码映射。
-解码失败（版本不符、字段缺失、值非法）整条回退默认状态并由 `ShareNotice` 提示原因，数值越界夹回属性表区间，绝不白屏。
+[首屏入口](../src/data/entry.ts)在模块加载时解析。带版本的查询串优先，再兼容片段中的旧布局。非法版本或内容整条回退并在界面提示。无布局时解析 `#lesson=题号&step=档位`，不合法则打开伸展首题。
+
+[地址同步](../src/composables/useShareUrl.ts)复用首屏解析器处理同页片段切换和前进后退。同一次导航触发多个事件时按当前地址去重。新链接优先于旧操作的延迟写入。恢复时退出临时案例、关闭弹窗，按链接重设目标题的参数与答题状态。站内切题仍保留各题进度。
+
+站内调节防抖 300ms 后用 `replaceState` 写回，失焦、离页和进入临时案例前尝试补齐。写入前先核对地址仍属于当前页面状态，避免导航事件尚在排队时覆盖新链接。拖动中间态、临时案例、答案与提示不写入地址。自由实验保留旧链接中的非面板属性，只有主动改 gap 才合并行列间距。
 
 ## 静态发布与回退
 
-[Flex 演示](https://flex.huberyyang.site/) 使用域名根路径。Vite 默认 base、[安装清单](../scripts/pwa.mjs)的 id、start_url 和 scope 均为 `/`。[构建校验](../scripts/check-pwa.mjs)核对安装入口、图标和 40 张启动图。分享状态仅依赖查询参数。
+[Flex 演示](https://flex.huberyyang.site/) 使用域名根路径。Vite 默认 base、[安装清单](../scripts/pwa.mjs)的 id、start_url 和 scope 均为 `/`。[构建校验](../scripts/check-pwa.mjs)核对安装入口、图标和 40 张启动图。应用无 Service Worker。
 
 - **发布**　[部署工作流](../.github/workflows/deploy.yml)在推送 `main` 后串行验证并发布。手动运行只验证。部署任务只接收同次构建的首页和指纹资源，核对摘要与分支最新提交。生产环境限 `main` 分支，密钥只在发布步骤使用。
 - **切换**　[接收脚本](../deploy/publish.py)通过受限 SSH 指令接收归档，校验后在本站目录原子替换 `current`。逐个比对 HTTPS 响应与构建文件，失败时恢复原指针。仅保留当前版和上一成功版。[Nginx 站点模板](../deploy/flex.conf)只提供首页和指纹资源，旧页面可取上一版资源，其他路径返回 404。

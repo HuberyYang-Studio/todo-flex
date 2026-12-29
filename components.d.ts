@@ -11,20 +11,17 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    ComparePanel: typeof import('./src/components/playground/ComparePanel.vue')['default']
     CompareTable: typeof import('./src/components/playground/CompareTable.vue')['default']
-    ContainerControls: typeof import('./src/components/playground/ContainerControls.vue')['default']
-    CssOutput: typeof import('./src/components/playground/CssOutput.vue')['default']
     DemoStage: typeof import('./src/components/playground/DemoStage.vue')['default']
     DerivationSteps: typeof import('./src/components/playground/DerivationSteps.vue')['default']
     DiagnosisText: typeof import('./src/components/playground/DiagnosisText.vue')['default']
-    ItemControls: typeof import('./src/components/playground/ItemControls.vue')['default']
-    ItemList: typeof import('./src/components/playground/ItemList.vue')['default']
-    MetricsTable: typeof import('./src/components/playground/MetricsTable.vue')['default']
+    LessonPanel: typeof import('./src/components/playground/LessonPanel.vue')['default']
+    NotebookDialog: typeof import('./src/components/playground/NotebookDialog.vue')['default']
     OverlayLayer: typeof import('./src/components/playground/OverlayLayer.vue')['default']
     PropertyField: typeof import('./src/components/playground/PropertyField.vue')['default']
-    ShareNotice: typeof import('./src/components/playground/ShareNotice.vue')['default']
+    SizeDetail: typeof import('./src/components/playground/SizeDetail.vue')['default']
     StageResizer: typeof import('./src/components/playground/StageResizer.vue')['default']
+    StudioLinks: typeof import('./src/components/playground/StudioLinks.vue')['default']
     ThePlayground: typeof import('./src/components/playground/ThePlayground.vue')['default']
   }
 }

@@ -3,16 +3,20 @@
 > 什么时候读：想再压首屏体积、或想动 shiki / gsap 的引入方式之前。
 > 不读的后果：把三条量过没收益的路再走一遍，它们各自都长得像稳赚不赔。
 
-## 现状
+## 实验簿
+
+复制 CSS 与手动复制共用[导出逻辑](../src/core/cssEmit.ts)。旧高亮栏及其直接依赖已移除。复核体积时区分生产入口和按需打开的工作室导航。
+
+## 旧版实测
 
 预算：首屏 JS ≤ 150 kB gzip。2026-10-08 主包 220.8 kB / gzip 83.8 kB，懒加载的 shiki 232.6 kB / gzip 68.7 kB。
 （2026-09 优化前是单个 chunk，gzip 144.25 kB；优化后 73.65 kB，之后随功能增长到现在的数字。）
 
 ## 做了的三件事
 
-1. **shiki 整块懒加载**（收益的 96%）：[CssOutput.vue](../src/components/playground/CssOutput.vue) 首帧本来就先渲染纯文本、拿到高亮再替换，延后加载不改变可见行为。
-   **切法是关键**：实现体单独放进 [shikiHighlighter.ts](../src/visual/shikiHighlighter.ts)，由 [highlight.ts](../src/visual/highlight.ts) 动态 import 这一个子模块，整棵依赖树切成 1 个 chunk。
-   在 `highlight.ts` 里直接写 5 个 `import()` 会散成 5 个 chunk、gzip 多 1.6 kB；用 `advancedChunks` 手工分组更大、还要手写包名正则。
+1. **shiki 整块懒加载**（收益的 96%）：旧代码栏 首帧本来就先渲染纯文本、拿到高亮再替换，延后加载不改变可见行为。
+   **切法是关键**：实现体单独放进 高亮模块，由 加载器 动态 import 这一个子模块，整棵依赖树切成 1 个 chunk。
+   在加载器里直接写 5 个 `import()` 会散成 5 个 chunk、gzip 多 1.6 kB；用 `advancedChunks` 手工分组更大、还要手写包名正则。
    所以 `vite.config.ts` 里**没有** chunk 分组配置——量过之后不要，不是漏了
 2. **Vue 编译期开关全关**（`__VUE_PROD_DEVTOOLS__` 等一律 `'false'`）：全站只用 script setup，gzip −1.78 kB。
    例外是 Options API：由 plugin-vue 的 `features.optionsAPI` 控制，**只在构建时关**，构建产物与全关时逐字节一致。

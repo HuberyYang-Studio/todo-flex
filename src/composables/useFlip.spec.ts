@@ -22,7 +22,7 @@ describe('useFlip', () => {
     wrapper.unmount()
   })
 
-  it('系统要求减弱动效时，布局照变但过渡时长归零', async () => {
+  it('系统要求减弱动效时，完全跳过拍摄与补间', async () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList)
     const spy = vi.spyOn(Flip, 'from')
     const wrapper = mount(DemoStage, { attachTo: document.body })
@@ -32,10 +32,34 @@ describe('useFlip', () => {
     await nextTick()
     await nextTick()
 
-    // 时长归零而不是不调用 Flip：布局该变还得变，只是不再有过渡
-    expect(spy).toHaveBeenCalled()
-    expect(spy.mock.calls[0][1]?.duration).toBe(0)
-    expect(spy.mock.calls[0][1]?.stagger).toBe(0)
+    expect(spy).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('调值和增删不拍快照', async () => {
+    const wrapper = mount(DemoStage, { attachTo: document.body })
+    const { state, addItem, removeItem } = useFlexState()
+    const spy = vi.spyOn(Flip, 'getState')
+    state.items[1].grow = 2
+    await nextTick()
+    addItem()
+    await nextTick()
+    removeItem('item-2')
+    await nextTick()
+    expect(spy).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('打断后恢复测量并且卸载不留下变换', async () => {
+    const wrapper = mount(DemoStage, { attachTo: document.body })
+    const { state, removeItem } = useFlexState()
+    state.container.direction = 'column'
+    await nextTick()
+    await nextTick()
+    removeItem('item-2')
+    await nextTick()
+    await nextTick()
+    expect(useMeasure().measured.value?.items.map(i => i.id)).toEqual(['item-1', 'item-3'])
     wrapper.unmount()
   })
 

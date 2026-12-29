@@ -1,7 +1,7 @@
 import type { FlexContainerState, FlexItemState } from '~/core/types'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createDefaultItem, createDefaultState } from '~/core/defaults'
-import { containerProperties, flexShorthandPresets, itemProperties, numberProp } from './flexProperties'
+import { containerProperties, itemProperties, numberProp } from './flexProperties'
 
 const allProperties = [...containerProperties, ...itemProperties]
 
@@ -83,7 +83,7 @@ describe('属性元信息表', () => {
     expect(allProperties.filter(prop => prop.demoOnly).map(prop => prop.key)).toEqual(['size'])
   })
 
-  it('文本属性的默认值、预设都过得了自己的 check，flex 简写预设的 basis 也过得了', () => {
+  it('文本属性的默认值、预设都过得了自己的 check', () => {
     for (const prop of allProperties) {
       if (prop.kind !== 'text')
         continue
@@ -91,12 +91,6 @@ describe('属性元信息表', () => {
       for (const preset of prop.presets)
         expect(prop.check(preset), preset).toBeNull()
     }
-
-    const basis = itemProperties.find(prop => prop.key === 'basis')
-    if (basis?.kind !== 'text')
-      throw new Error('basis 应当是 text 类型的属性')
-    for (const preset of flexShorthandPresets)
-      expect(basis.check(preset.basis), preset.label).toBeNull()
   })
 
   it('文本属性的默认值与预设已经是规范写法，规范化不会改动它们', () => {
@@ -142,25 +136,5 @@ describe('属性元信息表', () => {
       expect(createDefaultState().container.rowGap).toBe(7)
       expect(createDefaultState().container.width).toBe(640)
     })
-  })
-})
-
-describe('flex 简写预设', () => {
-  it('覆盖四种常见取值', () => {
-    expect(flexShorthandPresets.map(preset => preset.label)).toEqual(['1', 'auto', 'initial', 'none'])
-  })
-
-  it('每个预设都展开成明确的三元组', () => {
-    const byLabel = new Map(flexShorthandPresets.map(preset => [preset.label, preset]))
-    expect(byLabel.get('1')).toMatchObject({ grow: 1, shrink: 1, basis: '0' })
-    expect(byLabel.get('auto')).toMatchObject({ grow: 1, shrink: 1, basis: 'auto' })
-    expect(byLabel.get('initial')).toMatchObject({ grow: 0, shrink: 1, basis: 'auto' })
-    expect(byLabel.get('none')).toMatchObject({ grow: 0, shrink: 0, basis: 'auto' })
-  })
-
-  it('initial 预设与默认盒子一致', () => {
-    const initial = flexShorthandPresets.find(preset => preset.label === 'initial')!
-    const item = createDefaultState().items[0]
-    expect([initial.grow, initial.shrink, initial.basis]).toEqual([item.grow, item.shrink, item.basis])
   })
 })

@@ -20,16 +20,16 @@ describe('demoStage', () => {
     expect(wrapper.get('.stage-wrapper').attributes('style')).toContain(`--overhang: ${motion.stageOverhang}px`)
   })
 
-  it('盒子对辅助技术暴露为可按下的按钮，空格键与回车一样能选中', async () => {
+  it('盒子对辅助技术暴露为可按下的按钮，激活后同步按下状态', async () => {
     const wrapper = mount(DemoStage)
-    const items = wrapper.findAll('[data-testid="stage-item"]')
+    const items = wrapper.findAll('.pickBlock')
 
     for (const item of items) {
-      expect(item.attributes('role')).toBe('button')
+      expect(item.element.tagName).toBe('BUTTON')
       expect(item.attributes('aria-label')).toBeTruthy()
     }
 
-    await items[1].trigger('keydown', { key: ' ' })
+    await items[1].trigger('click')
     expect(useFlexState().state.selectedId).toBe('item-2')
     expect(items[1].attributes('aria-pressed')).toBe('true')
     expect(items[0].attributes('aria-pressed')).toBe('false')
@@ -88,9 +88,9 @@ describe('demoStage', () => {
     expect(wrapper.findAll('[data-testid="stage-item"]')[2].classes()).toContain('is-selected')
   })
 
-  it('回车键与点击等价，保证键盘可达', async () => {
+  it('原生按钮激活后选中第一项', async () => {
     const wrapper = mount(DemoStage)
-    await wrapper.findAll('[data-testid="stage-item"]')[0].trigger('keydown.enter')
+    await wrapper.findAll('.pickBlock')[0].trigger('click')
     expect(useFlexState().state.selectedId).toBe('item-1')
   })
 
@@ -113,7 +113,7 @@ describe('demoStage', () => {
 
   it('快捷键通过 aria-keyshortcuts 告知辅助技术', () => {
     const wrapper = mount(DemoStage)
-    expect(wrapper.get('[data-testid="stage-item"]').attributes('aria-keyshortcuts')).toBe('Delete Backspace')
+    expect(wrapper.get('.pickBlock').attributes('aria-keyshortcuts')).toBe('Delete Backspace')
   })
 
   it('挂载后把演示区接入观测层', async () => {
@@ -122,7 +122,9 @@ describe('demoStage', () => {
     mount(DemoStage, { attachTo: document.body })
     await nextTick()
 
-    // happy-dom 不排版，数字全是 0；这里验证的是接线，不是尺寸
+    // happy-dom 不触发首帧尺寸通知，通过状态变化验证同一舞台的采样接线。
+    useFlexState().state.container.width = 540
+    await nextTick()
     const ids = useMeasure().measured.value?.items.map(item => item.id)
     expect(ids).toEqual(['item-1', 'item-2', 'item-3'])
   })

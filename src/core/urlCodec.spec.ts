@@ -320,3 +320,13 @@ describe('urlCodec 与属性元信息表同源', () => {
     }
   })
 })
+
+it('保留线上 v1 的不等间距、百分比、自动边距与次项选择', () => {
+  const sample = '?v=1&c=iflex.rr.wrap.fs.stretch.normal.8.18.720.320&i=1-1-25~25-2-auto-60-1-1,2-1-80px-0-auto-80-0-0&sel=1'
+  const { state, issue } = decodeOrDefault(sample)
+  expect(issue).toBeNull()
+  expect(state.container).toMatchObject({ display: 'inline-flex', direction: 'row-reverse', wrap: 'wrap', rowGap: 8, columnGap: 18 })
+  expect(state.items[0]).toMatchObject({ order: 2, basis: '25%', size: 60, minWidthAuto: true, marginAuto: true })
+  expect(state.selectedId).toBe('item-2')
+  expect(encode(state)).toBe(sample)
+})

@@ -8,47 +8,26 @@ todo-flex（Flex 演示）是 HuberyYang Studio（HuberyYang 工作室）的开�
 
 在线演示：**[flex.huberyyang.site](https://flex.huberyyang.site/)**
 
-## 试一试，盒子 A 为什么会变成 536px？
+## 试一试，怎样让 B 长到 110px？
 
-1. 打开在线演示。默认容器宽 720px，三个盒子各宽 80px，两个间隙各占 12px。剩余空间是 `720 − 3 × 80 − 2 × 12 = 456px`。
-2. 选中盒子 A，把它的 `flex-grow` 从 `0` 调到 `1`。B 和 C 保持为 `0`，所以 A 分到全部 456px，宽度变成 `80 + 456 = 536px`。
-3. 在「理论值与实际值」面板打开「推导过程」，看公式如何代入。切回「明细」，对照三个盒子的浏览器实测宽度。
+1. 打开「边玩边学」。容器宽 324px，三张便签从 60、80、100px 起步，两个间隙各占 12px。剩余空间是 `324 − 60 − 80 − 100 − 2 × 12 = 60px`。
+2. 向右拖动 B，把 `flex-grow` 从 1 调到 2。也可以选中 B 后按右方向键。三张便签按 1∶2∶1 分这 60px，B 拿到 30px，宽度变为 110px。
+3. 松手，试着回答下方的问题。换到「收缩」或「起点」，看看空间不够时谁让得多、从哪里开始分。
+
+## 自己动手算
+
+- **自由实验**　选择元素调 `flex-grow`、`flex-shrink`、`flex-basis` 和 `align-self`。切到容器调整方向、换行、对齐和间距。可以增删元素，点尺寸或拖手柄改变容器大小。
+- **看推导**　点尺寸读数，对照浏览器实测和理论值，展开完整推导。试试「为什么有 shrink 还会溢出？」，看看默认最小尺寸如何影响同一行的其他元素。
+- **经典案例**　对照等份增长、按起点加权收缩、`0` 与 `auto`、最小宽度四个例子。返回时恢复进入前的实验。
+- **带走结果**　点「复制 CSS」。若浏览器拒绝写入剪贴板，可手动复制。操作结束后复制地址栏链接可分享自由布局或练习的当前档位。临时案例与答题结果不写入链接。
 
 原 GitHub Pages 的分享链接可将 `https://huberyyang-space.github.io/todo-flex/` 换成 `https://flex.huberyyang.site/`，保留问号及其后的全部参数。之前添加到主屏幕的用户，请从新站重新添加。
 
-## 🤔 为什么再做一个
+## 技术栈
 
-现有的 Flexbox 演示工具几乎都在演示对齐，而开发里真正卡住人的问题大多出在尺寸侧：
+Vue 3 · Vite · TypeScript · UnoCSS · VueUse · GSAP Flip · Vitest · [@antfu/eslint-config](https://github.com/antfu/eslint-config)
 
-- `flex: 1` 为什么没把空间等分
-- `min-width: auto` 为什么让子元素撑爆了容器
-- `flex-basis: 0` 和 `auto` 到底差在哪
-
-todo-flex 把浏览器藏起来的这段计算摊开：
-
-- 剩余空间用斜纹画在演示区里，改 `justify-content` 就能看到它是怎么被切分的
-- 每一行同时给出实际值和理论值：实际值来自浏览器渲染观测，理论值来自一套零 DOM 依赖的纯函数推导
-- 两个值对不上时直接说明是哪条规则介入了：`min-width: auto` 撑住了内容固有尺寸、同一行的盒子被它连带挤小、换行位置因此变了；归不到已知规则的，如实说归不到。`margin: auto` 吃掉剩余空间时也会单独提示
-- 选中一个盒子，就能看到它从 `flex-basis` 到最终尺寸的每一步：本行剩余空间怎么算、grow 怎么分、shrink 怎么按 basis 加权分摊，代入的数字照着算得出结果
-- 布局实时编码进地址栏，复制链接就能把当前画面原样分享出去
-
-演示区是真实 DOM 加真实 CSS flex 渲染，没有用 JS 去算盒子位置，所以右栏输出的那段 CSS 复制进项目是真能复现的。`flex-basis` 输入框也只收放进 `flex` 简写后仍然成立的写法：简写遇到某些值会整条失效，而演示区用的单项属性只丢 basis，收下这种值两边就对不上了。
-
-如果你只是想看 `justify-content` 的几个取值长什么样，MDN 或 Flexbox Froggy 更快，不必打开它。
-
-## 🎛 能调什么
-
-容器：`display` `flex-direction` `flex-wrap` `justify-content` `align-items` `align-content` `row-gap` `column-gap`，宽高用滑块调，也可以拖演示区右下角的手柄。
-
-盒子：`flex-grow` `flex-shrink` `flex-basis` `order` `align-self`、内容固有尺寸、`min-width: auto` 与 `margin: auto` 开关，另有 `flex` 简写预设（`1` / `auto` / `initial` / `none`）。
-
-调完右栏实时输出带高亮的 CSS，一键复制。
-
-## 🧱 技术栈
-
-Vue 3（`script setup`）· Vite · TypeScript · UnoCSS · VueUse · GSAP Flip · Shiki · Vitest · [@antfu/eslint-config](https://github.com/antfu/eslint-config)
-
-推导引擎住在 [`src/core/`](./src/core)，零 DOM 依赖，连 Vue 都不 import，全部由单元测试驱动。理论值那一侧的可信度就建立在这上面。
+演示区由浏览器按真实 CSS Flexbox 排版。[推导引擎](./src/core/)独立计算理论尺寸，保留与实际排版的差异，再由诊断层解释自动最小尺寸、换行和自动边距的影响。无法确定原因时会明确提示。详见[架构](./.docs/architecture.md)。
 
 ## 本地运行
 

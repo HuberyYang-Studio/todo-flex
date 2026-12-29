@@ -68,13 +68,13 @@
 - **接触阴影挪到方块底缘**：暗色台面亮度只有 0.015，落在台面上的黑影对比度仅 1.12，提亮台面上限也才 1.42；
   改由正面底缘的 inset 暗边承担（暗 1.65 / 亮 3.03）。台面的五层投影负责环境光衰减，一层不动
 - **代码高亮主题是算出来选的**：vitesse 在亮色面板上有三个 token 不到 AA（标点 2.85、选择器 3.58、属性名 3.70），
-  24 个主题跑下来改用 `github-light` / `github-dark`（最低 4.57 / 6.88），判据在 [highlight.spec.ts](../src/visual/highlight.spec.ts)
+  24 个主题跑下来改用 `github-light` / `github-dark`（最低 4.57 / 6.88），旧代码栏及高亮测试已随实验簿改版移除
 
 ## URL 分享的两条时序约束
 
 ### 首屏必须在模块加载那一刻读地址栏
 
-晚到 `onMounted` 会先闪一帧默认布局，还会让 GSAP Flip 把这一帧当成真实布局变化播一遍过渡。`useFlexState` 在模块级用 `decodeOrDefault(location.search)` 初始化。
+晚到 `onMounted` 会先闪一帧默认布局，还会让 GSAP Flip 把这一帧当成真实布局变化播一遍过渡。[首屏入口](../src/data/entry.ts)在模块级解析查询参数和片段，由布局与教学共用。
 
 ### 写回一律防抖 + `replaceState`
 

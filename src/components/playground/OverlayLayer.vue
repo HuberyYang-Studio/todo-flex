@@ -6,7 +6,7 @@ import { computeOverlay } from '~/core/overlay'
 
 const { state, derived } = useFlexState()
 const { measured } = useMeasure()
-const { visible, hoveredId } = useOverlay()
+const { hoveredId } = useOverlay()
 
 const ARROW_ORIGIN = 16
 const ARROW_LENGTH = 32
@@ -103,7 +103,7 @@ const hud = computed(() => {
 
 <template>
   <!-- 色块沉到盒子下面，HUD 单独一层浮在上面：跟着沉下去会被它要标注的盒子挡住 -->
-  <template v-if="visible && measured && geometry">
+  <template v-if="measured && geometry">
     <svg
       data-testid="overlay"
       class="overlay overlay--under"

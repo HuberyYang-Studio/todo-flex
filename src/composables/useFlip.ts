@@ -20,13 +20,14 @@ if (typeof window !== 'undefined') {
   const release = (): void => setScrubbing(false)
   window.addEventListener('pointerup', release)
   window.addEventListener('pointercancel', release)
+  window.addEventListener('blur', release)
 }
 
 /**
  * 挤压拉伸：起步时沿主轴拉长、垂直方向变窄，再弹回原形。
  * 形变打在内层 .stage-box 上，与 Flip 写在外层的位移各用各的 transform，互不覆盖。
  */
-function squash(items: ArrayLike<HTMLElement>, direction: Direction): void {
+function squash(items: ArrayLike<HTMLElement>, direction: Direction) {
   const boxes = Array.from(items)
     .map(el => el.querySelector<HTMLElement>('.stage-box'))
     .filter((box): box is HTMLElement => box !== null)
@@ -37,7 +38,7 @@ function squash(items: ArrayLike<HTMLElement>, direction: Direction): void {
   const across = 1 - motion.squashAmount * 0.6
   const isRow = isRowDirection(direction)
 
-  gsap.fromTo(
+  return gsap.fromTo(
     boxes,
     { scaleX: isRow ? along : across, scaleY: isRow ? across : along },
     {
@@ -60,39 +61,69 @@ function reducedMotion(): boolean {
  * 由 DemoStage 在 setup 里调用一次。
  * flush 'pre' 让回调跑在 DOM 更新之前，Flip.getState() 拍到的是旧位置；nextTick 之后已是新布局，Flip.from() 补上过渡。
  */
-function observeFlip(target: MaybeRefOrGetter<HTMLElement | undefined | null>): void {
+function observeFlip(
+  target: MaybeRefOrGetter<HTMLElement | undefined | null>,
+  lesson?: () => boolean | undefined,
+): void {
   const { state } = useFlexState()
   const { pause, resume } = useMeasure()
 
-  watch(state, () => {
-    const stage = toValue(target)
-    if (!stage || scrubbing.value)
-      return
-
-    const items = stage.querySelectorAll<HTMLElement>('[data-item-id]')
-    if (items.length === 0)
-      return
-
-    const snapshot = Flip.getState(items)
-
-    nextTick(() => {
-      pause()
-
-      if (!reducedMotion())
-        squash(items, state.container.direction)
-
-      Flip.from(snapshot, {
-        duration: reducedMotion() ? 0 : motion.layoutDuration,
-        ease: motion.layoutEase,
-        stagger: reducedMotion() ? 0 : motion.layoutStagger,
-        // absolute 会把盒子临时移出 flex 布局，只有跨行迁移才必须靠它画出正确轨迹
-        absolute: state.container.wrap !== 'nowrap',
-        // 中断也要恢复，否则观测层永久卡在挂起状态
-        onComplete: resume,
-        onInterrupt: resume,
+  let playing: ReturnType<typeof Flip.from> | undefined
+  let bounce: ReturnType<typeof squash>
+  let revision = 0
+  function finish() {
+    revision++
+    playing?.progress(1)
+    playing = undefined
+    bounce?.progress(1)
+    bounce = undefined
+  }
+  const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+  preference?.addEventListener?.('change', finish)
+  onScopeDispose(() => {
+    preference?.removeEventListener?.('change', finish)
+    finish()
+  })
+  // 先结束上一轮位移，避免动画的内联样式被当成新一轮尺寸。
+  watch(state, finish, { deep: true, flush: 'pre' })
+  watch(
+    () => {
+      const c = state.container
+      return [c.direction, c.wrap, c.justifyContent, c.alignItems, c.alignContent].join('|')
+    },
+    () => {
+      const stage = toValue(target)
+      if (!stage || scrubbing.value || lesson?.() || reducedMotion())
+        return
+      const items = stage.querySelectorAll<HTMLElement>('[data-item-id]')
+      if (!items.length)
+        return
+      const ticket = revision
+      const snapshot = Flip.getState(items)
+      nextTick(() => {
+        if (
+          ticket !== revision
+          || stage !== toValue(target)
+          || scrubbing.value
+          || lesson?.()
+          || reducedMotion()
+        ) {
+          return
+        }
+        bounce = squash(items, state.container.direction)
+        pause()
+        playing = Flip.from(snapshot, {
+          duration: motion.layoutDuration,
+          ease: motion.layoutEase,
+          stagger: motion.layoutStagger,
+          absolute: state.container.wrap !== 'nowrap',
+          onComplete: resume,
+          onInterrupt: resume,
+        })
       })
-    })
-  }, { deep: true, flush: 'pre' })
+    },
+    { flush: 'pre' },
+  )
 }
 
 export function useFlip() {

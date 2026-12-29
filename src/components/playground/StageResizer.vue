@@ -8,14 +8,25 @@ const widthProp = numberProp(containerProperties, 'width')
 const heightProp = numberProp(containerProperties, 'height')
 
 /** 位移量直接加在按下时的尺寸上，不逐帧累加，避免累积误差 */
-const origin = ref<{ x: number, y: number, width: number, height: number } | null>(null)
+const origin = ref<{
+  scale: number
+  pointerId: number
+  x: number
+  y: number
+  width: number
+  height: number
+} | null>(null)
 
 function clamp(value: number, { min, max }: { min: number, max: number }): number {
   return Math.min(Math.max(Math.round(value), min), max)
 }
 
 function onPointerdown(event: PointerEvent): void {
+  if (origin.value)
+    return
   origin.value = {
+    scale: Number(getComputedStyle(event.currentTarget as HTMLElement).getPropertyValue('--scale')) || 1,
+    pointerId: event.pointerId ?? 1,
     x: event.clientX,
     y: event.clientY,
     width: state.container.width,
@@ -34,16 +45,25 @@ function onPointerdown(event: PointerEvent): void {
 // 挂在 window 上：鼠标甩出手柄之后拖拽仍要跟手
 useEventListener(window, 'pointermove', (event: PointerEvent) => {
   const from = origin.value
-  if (!from)
+  if (!from || from.pointerId !== (event.pointerId ?? 1))
     return
 
-  state.container.width = clamp(from.width + event.clientX - from.x, widthProp)
-  state.container.height = clamp(from.height + event.clientY - from.y, heightProp)
+  state.container.width = clamp(from.width + (event.clientX - from.x) / from.scale, widthProp)
+  state.container.height = clamp(from.height + (event.clientY - from.y) / from.scale, heightProp)
 })
 
-useEventListener(window, 'pointerup', () => {
+function release() {
+  if (!origin.value)
+    return
   origin.value = null
   setScrubbing(false)
+}
+useEventListener(window, 'blur', release)
+onScopeDispose(release)
+useEventListener(window, ['pointerup', 'pointercancel', 'lostpointercapture'], (event: PointerEvent) => {
+  if (origin.value?.pointerId !== (event.pointerId ?? 1))
+    return
+  release()
 })
 </script>
 
@@ -53,7 +73,7 @@ useEventListener(window, 'pointerup', () => {
     type="button"
     tabindex="-1"
     class="resizer"
-    :aria-label="`拖拽调整演示区尺寸，当前 ${state.container.width} × ${state.container.height} 像素；键盘请用容器属性里的 width、height 滑块`"
+    :aria-label="`拖拽调整演示区尺寸，当前 ${state.container.width} × ${state.container.height} 像素；键盘请用调整容器尺寸按钮`"
     @pointerdown="onPointerdown"
   />
 </template>

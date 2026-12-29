@@ -156,3 +156,15 @@ describe('useFlexState 的首屏初始化', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 })
+
+it('恢复有缺号的快照后继续添加也不撞号', () => {
+  const { state, replaceState, addItem, resetState } = useFlexState()
+  resetState()
+  const copy = structuredClone(toRaw(state))
+  copy.items[0].id = 'item-5'
+  replaceState(copy)
+  addItem()
+  addItem()
+  expect(new Set(state.items.map(i => i.id)).size).toBe(5)
+  resetState()
+})

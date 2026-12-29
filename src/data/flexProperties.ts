@@ -197,7 +197,7 @@ export const itemProperties: PropertyDef<Exclude<keyof FlexItemState, 'id'>>[] =
     key: 'basis',
     cssName: 'flex-basis',
     mdn: `${MDN}/flex-basis`,
-    presets: ['auto', 'content', '0', '100px', '30%'],
+    presets: ['auto', '0', '100px', '30%'],
     maxLength: 40,
     default: 'auto',
     check: (value) => {
@@ -255,18 +255,4 @@ export const itemProperties: PropertyDef<Exclude<keyof FlexItemState, 'id'>>[] =
     mdn: `${MDN}/margin`,
     default: false,
   },
-]
-
-export interface FlexShorthandPreset {
-  label: string
-  grow: number
-  shrink: number
-  basis: string
-}
-
-export const flexShorthandPresets: FlexShorthandPreset[] = [
-  { label: '1', grow: 1, shrink: 1, basis: '0' },
-  { label: 'auto', grow: 1, shrink: 1, basis: 'auto' },
-  { label: 'initial', grow: 0, shrink: 1, basis: 'auto' },
-  { label: 'none', grow: 0, shrink: 0, basis: 'auto' },
 ]

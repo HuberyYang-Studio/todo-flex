@@ -90,13 +90,3 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
-
-.shiki,
-.shiki span {
-  color: var(--shiki-light);
-}
-
-html.dark .shiki,
-html.dark .shiki span {
-  color: var(--shiki-dark);
-}
