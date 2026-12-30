@@ -4,6 +4,8 @@
 
 ## 当前状态
 
+- 2026-12-30 · [工作流](../.github/workflows/deploy.yml)改为仅检查，自动部署暂停。双语说明及封面随仓库展示更新。工作流检查通过不代表网站已更新。恢复发布须另获授权，旧任务不得用于补发。
+
 - 2026-12-29 · 以 `490fb09` 为基线完成两轮后台 Chrome 端到端检查。第一轮复现草稿覆盖历史地址、输入后拖动采用旧起点、非主指针改尺寸、非法练习链接缺提示、工作室导航加载失败时空白。第二轮按[浏览器验证](./browser-verification.md)复测，另验草稿跨题、鼠标中键和右键、触摸取消、连续加载失败后重试，覆盖场景未再复现。84 组定稿采样通过。并行跑浏览器时一项随机推导测试超时，按原时限独立复跑三次及全量 `pnpm test --maxWorkers=4`（686 项）均通过。`pnpm lint`、`pnpm build` 和 5 项发布回退测试通过。真机仍待验。
 
 - 2026-12-29 · FLEX-UX-03。实验簿 v3 已定稿，五轮重构和旧入口精简已获确认。本地开发基线为 dev 的 `53d7588` 及开工时的工作区修改。工作室仓库地址和协作入口随本次交付同步。生产版本以[发布工作流记录](https://github.com/HuberyYang-Studio/todo-flex/actions/workflows/deploy.yml)为准。
@@ -12,7 +14,7 @@
 
 - [Flex 演示](https://flex.huberyyang.site/) 是 HuberyYang Studio（HuberyYang 工作室）的开源交互作品。技术决策和验证记录留在本仓库，品牌事项按[协作目录](./codex-context/README.md#品牌与工作室协作)核对。
 - 2026-10-09 起进入长期维护期，处理缺陷、安全更新和用户已确认的优化。新增功能按具体需求另行确认。
-- 迁移前的 Pages 版本为 [`1227b5b`](https://github.com/HuberyYang-Studio/todo-flex/actions/runs/51544685849)（2026-12-24）。推送到 `main` 后，[部署工作流](../.github/workflows/deploy.yml)依次运行 lint、测试和构建，再发布至工作室服务器。
+- 迁移前的 Pages 版本为 [`1227b5b`](https://github.com/HuberyYang-Studio/todo-flex/actions/runs/51544685849)（2026-12-24）。迁移后曾由 `main` 推送触发自动部署，目前已暂停。
 
 ## 待办
 
@@ -63,7 +65,7 @@
 - **basis 输入框任何失焦都恢复成生效值**，包括切去别的窗口
 - **theme-color 跟系统主题**；不做分享图
 - **演示区盒子不做右键菜单**：会挡住浏览器原生的「检查」，而对真实 DOM 右键检查正是本站用户最常做的事；「新增」与盒子位置无关、「重置」是不可撤销的全局操作，都不属于单个盒子。改为 Delete / Backspace 快捷键
-- **`noUncheckedIndexedAccess` 不开**：试过 211 个报错，没发现真缺陷。自动部署仅由推送到 `main` 触发，[工作流](../.github/workflows/deploy.yml)另支持手动触发。
+- **`noUncheckedIndexedAccess` 不开**：试过 211 个报错，没发现真缺陷。[工作流](../.github/workflows/deploy.yml)支持手动检查。
 
 ## 2026-12-24 桌面安装与启动图（迁移前）
 

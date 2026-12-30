@@ -84,6 +84,7 @@ ResizeObserver 只通知重采，不读它的 `borderBoxSize`（尺寸只在回�
 
 [Flex 演示](https://flex.huberyyang.site/) 使用域名根路径。Vite 默认 base、[安装清单](../scripts/pwa.mjs)的 id、start_url 和 scope 均为 `/`。[构建校验](../scripts/check-pwa.mjs)核对安装入口、图标和 40 张启动图。应用无 Service Worker。
 
-- **发布**　[部署工作流](../.github/workflows/deploy.yml)在推送 `main` 后串行验证并发布。手动运行只验证。部署任务只接收同次构建的首页和指纹资源，核对摘要与分支最新提交。生产环境限 `main` 分支，密钥只在发布步骤使用。
+- **检查**　推送、拉取请求和手动运行均由[工作流](../.github/workflows/deploy.yml)执行分类、文档、工程和构建包检查。仅双语 README 与两张指定封面属于展示文件。配置等需复核的变更在 PR 中须匹配基线提交与本次预合并提交，缺失或不一致则 `studio-verify` 失败。
+- **暂停发布**　当前工作流不上传制品、不接入生产环境。`candidate` 仅标记首次正常推送至 `main` 的应用变更。下面的接收与恢复能力由服务器单独维护，恢复发布须重新审批。
 - **切换**　[接收脚本](../deploy/publish.py)通过受限 SSH 指令接收归档，校验后在本站目录原子替换 `current`。逐个比对 HTTPS 响应与构建文件，失败时恢复原指针。仅保留当前版和上一成功版。[Nginx 站点模板](../deploy/flex.conf)只提供首页和指纹资源，旧页面可取上一版资源，其他路径返回 404。
 - **运维**　日常发布只更新静态内容。接收脚本和站点模板由服务器项目单独核准安装。需回退时先核实当前完整提交号、上一版及在途工作流，在服务器本机以本站部署身份运行 `python3 -I -B /opt/todo-flex/publish.py rollback <当前完整提交号>`。无前版或指针已改变时停止。断电或强制终止后先检查实际指针和资源，再决定是否重试。

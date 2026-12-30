@@ -20,7 +20,7 @@ todo-flex（Flex 演示）是 HuberyYang Studio（HuberyYang 工作室）旗下�
 ## 每次必读
 
 - **每次开工** → 读 [`.docs/progress.md`](./.docs/progress.md)：现在的状态与待办。
-- **每次提交** → 走 `$commit` skill，不要手写 `git add` + `git commit`。工作分支是 `dev`。推送 `main` 会触发[工作室服务器部署](./.github/workflows/deploy.yml)，发布前核对本次授权。
+- **每次提交** → 走 `$commit` skill，不要手写 `git add` + `git commit`。工作分支是 `dev`。[工作流](./.github/workflows/deploy.yml)只运行检查，自动部署已暂停。恢复发布须另获授权。
 
 ## 按触发条件去读的文档
 
