@@ -3,7 +3,7 @@
 ## 每次开工
 
 1. 读[项目规则](../../AGENTS.md)和[当前进度](../progress.md)，确认本轮目标、已定取舍和待验项。修改子目录前，再查目标路径上的项目规则。
-2. 用 `git status --short --branch` 和 `git log -1 --oneline --decorate` 核对工作树、分支与版本。日常开发在 `dev`，推送到 `main` 会触发 [工作室服务器部署](../../.github/workflows/deploy.yml)。
+2. 用 `git status --short --branch` 和 `git log -1 --oneline --decorate` 核对工作树、分支与版本。日常开发在 `dev`，[工作流](../../.github/workflows/deploy.yml)只运行检查。自动部署已暂停，恢复发布须另获授权。
 3. 核实本轮可用的工具和授权。旧会话记录只作线索。浏览器验证、合并、推送和发布都要核对当前授权。用户要求提交时使用 `$commit`，缺少必要的质量检查时按该技能停止提交。
 
 ## 按任务查阅

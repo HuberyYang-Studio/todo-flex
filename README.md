@@ -1,47 +1,54 @@
-# todo-flex
+<h1 align="center">
+<picture>
+  <source media="(max-width: 540px)" srcset="./.github/media/cover-small.png">
+  <img width="100%" src="./.github/media/cover.png" alt="Flexbox Playground · HuberyYang Studio">
+</picture>
+</h1>
 
-[![在线演示](https://img.shields.io/badge/%F0%9F%9A%80-在线演示-0891b2?style=flat-square)](https://flex.huberyyang.site/)
-[![star badge](https://img.shields.io/static/v1?label=%F0%9F%8C%9F&message=If%20Useful&style=flat-square&color=BC4E99)](https://github.com/HuberyYang-Studio/todo-flex)
-[![license](https://img.shields.io/github/license/HuberyYang-Studio/todo-flex?style=flat-square)](https://opensource.org/license/MIT)
+<p align="center">Change a Flexbox property and compare the calculated width with the browser’s measurement.</p>
 
-todo-flex（Flex 演示）是 HuberyYang Studio（HuberyYang 工作室）的开源交互作品。调一调 CSS Flexbox 属性，就能逐步算出每个盒子的尺寸，再和浏览器实际渲染的结果对照。
+<p align="center"><strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>　　<strong><a href="https://flex.huberyyang.site/">Playground</a></strong> · <a href="src/core/">Math</a> · <a href="#local-setup">Local setup</a></p>
 
-在线演示：**[flex.huberyyang.site](https://flex.huberyyang.site/)**
+<p align="center"><a href="https://flex.huberyyang.site/"><img alt="CSS · Flexbox" src="https://img.shields.io/badge/CSS-Flexbox-485366?style=flat"></a> <a href="./package.json"><img alt="Vue · 3" src="https://img.shields.io/badge/Vue-3-485366?style=flat"></a> <a href="./package.json"><img alt="Node · 24+" src="https://img.shields.io/badge/Node-24%2B-485366?style=flat"></a> <a href="./LICENSE"><img alt="License · MIT" src="https://img.shields.io/badge/License-MIT-c89627?style=flat"></a></p>
 
-## 试一试，怎样让 B 长到 110px？
+## Why does B grow to 110px?
 
-1. 打开「边玩边学」。容器宽 324px，三张便签从 60、80、100px 起步，两个间隙各占 12px。剩余空间是 `324 − 60 − 80 − 100 − 2 × 12 = 60px`。
-2. 向右拖动 B，把 `flex-grow` 从 1 调到 2。也可以选中 B 后按右方向键。三张便签按 1∶2∶1 分这 60px，B 拿到 30px，宽度变为 110px。
-3. 松手，试着回答下方的问题。换到「收缩」或「起点」，看看空间不够时谁让得多、从哪里开始分。
+In the first exercise, the container is 324px wide. The notes start at 60, 80 and 100px. Two 12px gaps leave 60px to distribute.
 
-## 自己动手算
+```text
+324 − (60 + 80 + 100) − 2 × 12 = 60
+B = 80 + 60 × 2 / (1 + 2 + 1) = 110px
+```
 
-- **自由实验**　选择元素调 `flex-grow`、`flex-shrink`、`flex-basis` 和 `align-self`。切到容器调整方向、换行、对齐和间距。可以增删元素，点尺寸或拖手柄改变容器大小。
-- **看推导**　点尺寸读数，对照浏览器实测和理论值，展开完整推导。试试「为什么有 shrink 还会溢出？」，看看默认最小尺寸如何影响同一行的其他元素。
-- **经典案例**　对照等份增长、按起点加权收缩、`0` 与 `auto`、最小宽度四个例子。返回时恢复进入前的实验。
-- **带走结果**　点「复制 CSS」。若浏览器拒绝写入剪贴板，可手动复制。操作结束后复制地址栏链接可分享自由布局或练习的当前档位。临时案例与答题结果不写入链接。
+1. Select B and drag right, or press the right arrow, to change `flex-grow` from 1 to 2.
+2. The notes split the extra space in a 1∶2∶1 ratio. B gets 30px. Read the three final widths from left to right. They should be 75, 110 and 115px.
+3. Release the handle and answer the question. Try the shrink and basis exercises next.
 
-原 GitHub Pages 的分享链接可将 `https://huberyyang-space.github.io/todo-flex/` 换成 `https://flex.huberyyang.site/`，保留问号及其后的全部参数。之前添加到主屏幕的用户，请从新站重新添加。
+## Experiment with the layout
 
-## 技术栈
+- Change direction, wrapping, alignment or gaps on the container. Add or remove items. Select an item to change `flex-grow`, `flex-shrink`, `flex-basis` or `align-self`.
+- Open a size reading to compare the calculation with the browser’s actual width. Try the minimum-width example if an item still overflows with shrinking enabled.
+- Compare equal growth, weighted shrinkage, `0` versus `auto` and minimum width. Returning from a case restores your previous experiment.
 
-Vue 3 · Vite · TypeScript · UnoCSS · VueUse · GSAP Flip · Vitest · [@antfu/eslint-config](https://github.com/antfu/eslint-config)
+The browser lays out real CSS. The [calculation engine](src/core/) works independently. The [architecture notes](.docs/architecture.md) cover differences such as automatic minimum sizes, wrapping and auto margins.
 
-演示区由浏览器按真实 CSS Flexbox 排版。[推导引擎](./src/core/)独立计算理论尺寸，保留与实际排版的差异，再由诊断层解释自动最小尺寸、换行和自动边距的影响。无法确定原因时会明确提示。详见[架构](./.docs/architecture.md)。
+## Share a layout
 
-## 本地运行
+Use Copy CSS or copy the text manually. After editing, share the address bar URL to preserve the free layout or exercise settings. Temporary cases and answers stay out of the link.
 
-使用 Node.js 24 或更高版本，pnpm 版本见 [package.json](./package.json) 的 `packageManager`。
+For a legacy GitHub Pages link, replace `https://huberyyang-space.github.io/todo-flex/` with `https://flex.huberyyang.site/` and keep the query string intact. Reinstall any old home screen shortcut from the new site.
+
+## Local setup
+
+Use Node.js 24 or later and the pnpm version in [package.json](package.json). The dev server opens a browser window.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-开发服务器会自动打开浏览器。也可以直接访问终端显示的本地地址。
+The project uses Vue 3, Vite, TypeScript, UnoCSS, VueUse and GSAP Flip. Run `pnpm test` for Vitest, `pnpm lint` for linting and `pnpm build` for type checks, the production build and installation assets.
 
-`pnpm test` 运行单元测试，`pnpm lint` 检查代码，`pnpm build` 执行类型检查、生产构建和安装资源校验。
+---
 
-## 📜 许可证
-
-MIT License © 2026 [Hubery Yang](https://github.com/Hub-yang)
+[**HuberyYang Studio**](https://github.com/HuberyYang-Studio) · [MIT](./LICENSE) · [Hubery Yang](https://github.com/Hub-yang)

@@ -1,25 +1,35 @@
-name: 验证并发布 Flex 演示
-
+name: Studio checks (Flex)
 on:
   push:
-    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# 从验证开始串行处理 main，避免慢构建在新版本之后排队。
-concurrency:
-  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'todo-flex-production' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
+  classify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.policy.outputs.kind }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
+      - id: policy
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          kind=$(python3 -B .github/scripts/classify_changes.py "$BASE" "$GITHUB_SHA")
+          case "$kind" in app|docs|review) ;; *) exit 1 ;; esac
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    outputs:
-      digest: ${{ steps.package.outputs.digest }}
-      artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -28,65 +38,58 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-          cache: pnpm
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
+      - name: Decode README covers
+        run: |
+          node --input-type=module <<'JS'
+          import sharp from 'sharp'
+          for (const file of ['cover.png', 'cover-small.png']) {
+            const image = sharp('./.github/media/' + file, { failOn: 'warning' })
+            if ((await image.metadata()).format !== 'png') throw new Error(file)
+            await image.stats()
+          }
+          JS
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      - name: 验证发布与回退
-        id: package
-        run: |
-          python3 -B -m unittest discover -s deploy -v
-          (cd dist && python3 -m zipfile -c ../flex.zip index.html assets)
-          echo "digest=$(sha256sum flex.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        id: upload
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          name: todo-flex-${{ github.sha }}-${{ github.run_attempt }}
-          path: flex.zip
-          if-no-files-found: error
-          retention-days: 1
+      - name: 在临时目录验证构建包与回退
+        run: python3 -B -m unittest discover -s deploy -v
 
-  deploy:
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    environment: production
+  studio-verify:
+    if: always()
+    needs: [classify, verify]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          artifact-ids: ${{ needs.verify.outputs.artifact }}
-          merge-multiple: true
-      - name: 发布已验证的 main
+      - name: Validate required checks
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
-          DIGEST: ${{ needs.verify.outputs.digest }}
-          HOST: ${{ secrets.FLEX_SSH_HOST }}
-          KEY: ${{ secrets.FLEX_SSH_PRIVATE_KEY }}
-          KNOWN_HOSTS: ${{ secrets.FLEX_SSH_KNOWN_HOSTS }}
+          CLASSIFY: ${{ needs.classify.result }}
+          VERIFY: ${{ needs.verify.result }}
+          KIND: ${{ needs.classify.outputs.kind }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          REVIEWED: ${{ vars.STUDIO_REVIEWED_PAIR }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          ATTEMPT: ${{ github.run_attempt }}
+          FORCED: ${{ toJSON(github.event.forced) }}
         run: |
           set -euo pipefail
-          if [[ ! "$DIGEST" =~ ^[0-9a-f]{64}$ || $(sha256sum flex.zip | cut -d' ' -f1) != "$DIGEST" ]]; then
-            echo '静态发布包摘要不符'
-            exit 1
+          [[ "$CLASSIFY" == success && "$VERIFY" == success ]] || exit 1
+          case "$KIND" in
+            docs|app) ;;
+            review)
+              if [[ "$EVENT" == pull_request ]]; then
+                [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+                [[ "$REVIEWED" == "$BASE:$HEAD_SHA" ]] || exit 1
+              fi ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$KIND" == app && "$EVENT" == push && "$REF" == refs/heads/main &&
+                "$ATTEMPT" == 1 && "$FORCED" == false ]]; then
+            echo candidate
+          else
+            echo checks-only
           fi
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [[ "$latest" != "$GITHUB_SHA" ]]; then
-            echo 'main 已更新，跳过旧版本'
-            exit 0
-          fi
-          umask 077
-          temp=$(mktemp -d)
-          trap 'rm -rf -- "$temp"' EXIT
-          printf '%s\n' "$KEY" > "$temp/key"
-          printf '%s\n' "$KNOWN_HOSTS" > "$temp/known_hosts"
-          unset KEY KNOWN_HOSTS GH_TOKEN
-          {
-            printf '%s %s\n' "$GITHUB_SHA" "$DIGEST"
-            cat flex.zip
-          } | ssh -T -i "$temp/key" -o BatchMode=yes -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$temp/known_hosts" \
-            -o ConnectTimeout=15 -o ConnectionAttempts=3 "flex-deploy@$HOST" publish
