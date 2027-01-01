@@ -18,7 +18,7 @@ HOST = "flex.huberyyang.site"
 ASSET = re.compile(r"assets/[\w.-]+-[\w-]{8,}\.(js|css|svg|png|json)", re.ASCII)
 INITIAL = "775e2618f0afe8ff8d24b9ca1f4c3d467cd094a9"
 INITIAL_TREE = "bacaf1e666ea50d6299fd091dde25ec15dcff5aecdf6dc3e4698cfd0f1c7040b"
-MARKER = b'    <meta name="studio-deploy" content="v1">\n'
+MARKER = b'    <meta name="studio-deploy" content="v1" />\n'
 STATUS = "studio-v1 flex status"
 REQUEST = re.compile(r"studio-v1 flex (apply|verify) ([1-9][0-9]{0,19}) ([a-f0-9]{40}) ([a-f0-9]{40}) ([a-f0-9]{40})")
 RECORD = re.compile(r"([1-9][0-9]{0,19}) (apply|verify|unchanged|failed) ([a-f0-9]{40}) ([a-f0-9]{40}) ([a-f0-9]{64})")
@@ -126,7 +126,9 @@ def claim(site, request, original, files):
     if base == INITIAL:
         if tree != INITIAL_TREE:
             raise ValueError("首发基线内容有变")
-        if mode == "apply" and (not prior or prior.groups()[1:] != ("verify", parent, base, tree)):
+        # 第 34 次核验采用旧标识格式，首发须重新核对同版制品。
+        if mode == "apply" and (not prior or int(prior[1]) <= 34 or
+                                prior.groups()[1:] != ("verify", parent, base, tree)):
             raise ValueError("缺少同版回执")
     elif (not prior or prior[2] == "verify" or mode == "verify"
           or (prior[3] if prior[2] == "apply" else prior[4]) != base or prior[5] != tree):
