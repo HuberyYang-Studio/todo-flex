@@ -14,7 +14,7 @@ from test_publish import packet, pack
 
 A, B, C, D = (c * 40 for c in 'abcd')
 HEAD = b'    <meta charset="UTF-8" />\n'
-TAG = b'    <meta name="studio-deploy" content="v1">\n'
+TAG = b'    <meta name="studio-deploy" content="v1" />\n'
 
 
 def sample(rev, marker=False, extra=b''):
@@ -176,6 +176,32 @@ class Automatic(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.send(run=52, payload=sample('c'))
         self.pair()
+
+    @patch.object(publish, 'INITIAL', B)
+    def test_pre_format_receipt_cannot_authorize_first_release(self):
+        for number in (33, 34):
+            tree = publish.fingerprint(publish.read_release(self.active.resolve()))
+            old = f'{number} verify {C} {B} {tree}'
+            self.receipt.write_text(old)
+            with self.assertRaises(ValueError):
+                self.send('d', 52, parent=C, payload=sample('d', True))
+            self.pair()
+            self.assertEqual(self.receipt.read_text(), old)
+
+    @patch.object(publish, 'INITIAL', B)
+    def test_refreshed_verification_rejects_obsolete_parent_and_marker(self):
+        self.receipt.unlink()
+        self.assertEqual(self.send(mode='verify', payload=sample('c')), 'VERIFIED ' + B)
+        self.assertEqual(self.send('d', 52, mode='verify', parent=C, payload=sample('d')), 'VERIFIED ' + B)
+        with self.assertRaises(ValueError):
+            self.send('e', 53, parent=C, payload=sample('e', True))
+        with patch(__name__ + '.TAG', TAG.replace(b' />', b'>')):
+            with self.assertRaises(ValueError):
+                self.send('e', 53, parent=D, payload=sample('e', True))
+        self.pair()
+        self.assertEqual(self.receipt.read_text().split()[:3], ['52', 'verify', D])
+        self.assertEqual(self.send('e', 53, parent=D, payload=sample('e', True)), 'DEPLOYED ' + 'e' * 40)
+        self.pair('e' * 40, B)
 
     def test_regular_runs_need_matching_receipt(self):
         self.receipt.unlink(missing_ok=True)

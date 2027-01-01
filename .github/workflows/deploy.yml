@@ -69,7 +69,7 @@ jobs:
           github.event_name == 'push' && github.ref == 'refs/heads/main' &&
           github.run_attempt == '1' && !github.event.forced && !github.event.created && !github.event.deleted &&
           (needs.classify.outputs.kind == 'app' ||
-           (needs.classify.outputs.kind == 'review' && github.event.before == 'a03520515ef6a1b08fd91f24a25074fb8a1c074e'))
+           (needs.classify.outputs.kind == 'review' && github.event.before == '05eaf1fa8d02971fdb2c7ac2d7d056ce8facc8b3'))
         with:
           name: flex-${{ github.sha }}-${{ github.run_id }}
           path: flex.zip
@@ -115,7 +115,7 @@ jobs:
           mode=skip
           if [[ "$EVENT" == push && "$REF" == refs/heads/main && "$ATTEMPT" == 1 &&
                 "$FORCED" == false && "$CREATED" == false && "$DELETED" == false ]]; then
-            if [[ "$BASE" == a03520515ef6a1b08fd91f24a25074fb8a1c074e && "$KIND" != docs ]]; then
+            if [[ "$BASE" == 05eaf1fa8d02971fdb2c7ac2d7d056ce8facc8b3 && "$KIND" != docs ]]; then
               # 首次接入只核验同版制品，分类结果无法覆盖此限制。
               mode=verify
             elif [[ "$KIND" == app ]]; then
