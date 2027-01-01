@@ -1,4 +1,4 @@
-name: Studio checks (Flex)
+name: Studio Flex
 on:
   push:
   pull_request:
@@ -28,6 +28,10 @@ jobs:
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
 
   verify:
+    needs: classify
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -53,16 +57,35 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      - name: 在临时目录验证构建包与回退
-        run: python3 -B -m unittest discover -s deploy -v
+      - name: 验证发布包与回退
+        id: package
+        run: |
+          (cd dist && python3 -m zipfile -c ../flex.zip index.html assets)
+          python3 -B -m unittest discover -s deploy -v
+          echo "digest=$(sha256sum flex.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: upload
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          github.run_attempt == '1' && !github.event.forced && !github.event.created && !github.event.deleted &&
+          (needs.classify.outputs.kind == 'app' ||
+           (needs.classify.outputs.kind == 'review' && github.event.before == 'a03520515ef6a1b08fd91f24a25074fb8a1c074e'))
+        with:
+          name: flex-${{ github.sha }}-${{ github.run_id }}
+          path: flex.zip
+          if-no-files-found: error
+          retention-days: 1
 
   studio-verify:
+    outputs:
+      mode: ${{ steps.gate.outputs.mode }}
     if: always()
     needs: [classify, verify]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
       - name: Validate required checks
+        id: gate
         shell: bash
         env:
           CLASSIFY: ${{ needs.classify.result }}
@@ -75,6 +98,8 @@ jobs:
           REF: ${{ github.ref }}
           ATTEMPT: ${{ github.run_attempt }}
           FORCED: ${{ toJSON(github.event.forced) }}
+          CREATED: ${{ toJSON(github.event.created) }}
+          DELETED: ${{ toJSON(github.event.deleted) }}
         run: |
           set -euo pipefail
           [[ "$CLASSIFY" == success && "$VERIFY" == success ]] || exit 1
@@ -87,9 +112,76 @@ jobs:
               fi ;;
             *) exit 1 ;;
           esac
-          if [[ "$KIND" == app && "$EVENT" == push && "$REF" == refs/heads/main &&
-                "$ATTEMPT" == 1 && "$FORCED" == false ]]; then
-            echo candidate
-          else
-            echo checks-only
+          mode=skip
+          if [[ "$EVENT" == push && "$REF" == refs/heads/main && "$ATTEMPT" == 1 &&
+                "$FORCED" == false && "$CREATED" == false && "$DELETED" == false ]]; then
+            if [[ "$BASE" == a03520515ef6a1b08fd91f24a25074fb8a1c074e && "$KIND" != docs ]]; then
+              # 首次接入只核验同版制品，分类结果无法覆盖此限制。
+              mode=verify
+            elif [[ "$KIND" == app ]]; then
+              mode=apply
+            fi
           fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+  release:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' &&
+      (needs.studio-verify.outputs.mode == 'apply' || needs.studio-verify.outputs.mode == 'verify')
+    needs: [studio-verify, verify]
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: production-flex
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+      - name: Verify or publish the exact checked package
+        shell: bash
+        env:
+          MODE: ${{ needs.studio-verify.outputs.mode }}
+          PARENT: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+          HOST: ${{ secrets.FLEX_SSH_HOST }}
+          KEY: ${{ secrets.FLEX_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.FLEX_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+          [[ "$GITHUB_REPOSITORY" == HuberyYang-Studio/todo-flex && "$MODE" =~ ^(apply|verify)$ ]] || exit 1
+          [[ "$PARENT" =~ ^[a-f0-9]{40}$ && "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ && "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ && $(sha256sum flex.zip | cut -d' ' -f1) == "$DIGEST" ]] || exit 1
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && -n "$KEY" && -n "$KNOWN_HOSTS" ]] || exit 1
+          umask 077
+          temp=$(mktemp -d)
+          trap 'rm -f -- "$temp/key" "$temp/known_hosts"; rmdir -- "$temp"' EXIT
+          printf '%s\n' "$KEY" > "$temp/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$temp/known_hosts"
+          unset KEY KNOWN_HOSTS
+          remote=(ssh -T -F /dev/null -i "$temp/key" -o BatchMode=yes -o IdentitiesOnly=yes
+                  -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$temp/known_hosts"
+                  -o ClearAllForwardings=yes -o ForwardAgent=no -o ConnectTimeout=15 "flex-deploy@$HOST")
+          state=$(env -u GH_TOKEN "${remote[@]}" 'studio-v1 flex status' </dev/null)
+          [[ "$state" =~ ^CURRENT\ ([a-f0-9]{40})$ ]] || exit 1
+          base=${BASH_REMATCH[1]}
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          unset GH_TOKEN
+          [[ "$head" == "$GITHUB_SHA" ]] || { echo 'main 已更新，停止旧任务'; exit 1; }
+          result=$({
+            printf '%s %s\n' "$GITHUB_SHA" "$DIGEST"
+            cat flex.zip
+          } | "${remote[@]}" "studio-v1 flex $MODE $GITHUB_RUN_NUMBER $base $PARENT $GITHUB_SHA")
+          if [[ "$MODE" == verify ]]; then
+            [[ "$result" == "VERIFIED $base" ]] || exit 1
+          elif [[ "$base" == 775e2618f0afe8ff8d24b9ca1f4c3d467cd094a9 ]]; then
+            [[ "$result" == "DEPLOYED $GITHUB_SHA" ]] || exit 1
+          else
+            [[ "$result" == "DEPLOYED $GITHUB_SHA" || "$result" == "UNCHANGED $base" ]] || exit 1
+          fi
+          printf '%s\n' "$result" | tee -a "$GITHUB_STEP_SUMMARY"
